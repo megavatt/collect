@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Фастфуд Коллекции 🍔
 
-## Getting Started
+Каталог коллекционного мерча из сетей быстрого питания: **«Вкусно — и точка»**, **ROSTIC'S**, **Бургер Кинг** и **Додо Пицца**.
 
-First, run the development server:
+- Главная страница — карточки коллекций с обложкой, датами акции, статусом и количеством предметов; фильтры по сети и статусу, поиск.
+- Страница коллекции — описание акции и сетка предметов с картинками и описаниями (клик открывает увеличенный просмотр).
+- Админка — создание, редактирование и удаление коллекций и предметов, загрузка картинок файлом или по URL.
+
+## Стек
+
+- [Next.js](https://nextjs.org/) (App Router, TypeScript)
+- [Prisma](https://www.prisma.io/) + SQLite
+- Bootstrap 5 + Bootstrap Icons
+
+## Запуск
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx prisma db push   # создать базу
+npm run db:seed      # наполнить реальными коллекциями (9 шт.)
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Для продакшен-сборки:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Админка
 
-## Learn More
+Адрес: `/admin` (вход через `/login`).
 
-To learn more about Next.js, take a look at the following resources:
+Пароль задаётся в `.env`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+ADMIN_PASSWORD="admin123"
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+После входа доступны: список коллекций, создание новой, редактирование (включая предметы, порядок, секретные предметы) и удаление. Картинки можно вставить по URL или загрузить файлом (до 5 МБ; JPG/PNG/SVG/WebP/GIF/AVIF) — загрузки хранятся в `uploads/` и раздаются через `/api/uploads/...`.
 
-## Deploy on Vercel
+## Данные
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Каталог наполнен реальными коллекциями по открытым источникам (ссылка на источник есть на каждой странице коллекции):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Сеть | Коллекция | Старт | Предметов |
+|---|---|---|---|
+| Вкусно — и точка | Простоквашино × Союзмультфильм | 11.03.2025 | 6 |
+| Вкусно — и точка | Три кота. Зимние каникулы | 10.12.2024 | 5 |
+| ROSTIC'S | Союзмультфильм. 90 лет | 14.07.2026 | 12 |
+| ROSTIC'S | Смешарики | 02.12.2025 | 7 |
+| ROSTIC'S | Геройчики | 03.06.2025 | 8 |
+| Бургер Кинг | Три кота Бокс | 18.03.2026 | 8 |
+| Додо Пицца | Гачиакута | 10.11.2026 | 4 |
+| Додо Пицца | Винкс | 30.06.2026 | 7 |
+| Додо Пицца | Фиксики | 07.12.2021 | 7 |
+
+Картинки предметов и обложки — сгенерированные SVG-плейсхолдеры в цветах брендов (`public/img/seed/`). Замените их на реальные фото через админку. Даты окончания некоторых акций в источниках не указаны — поле можно оставить пустым, статус задаётся вручную.
+
+Повторный запуск `npm run db:seed` обновляет сид-коллекции (предметы пересоздаются), не трогая добавленные вручную.
+
+## Структура
+
+```
+prisma/schema.prisma      — модели Collection и Item
+prisma/seed.ts            — данные коллекций + генерация SVG
+src/app/                  — страницы (каталог, коллекция, админка, вход)
+src/app/api/              — API админки и раздача загрузок
+src/components/           — карточки, фильтры, форма коллекции
+src/lib/                  — prisma, авторизация, справочники сетей/статусов
+```

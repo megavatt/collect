@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+<rect width="600" height="600" fill="#fffaf3"/>
+<circle cx="300" cy="255" r="170" fill="#c8102e" opacity="0.12"/>
+
+<text x="300" y="320" text-anchor="middle" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif" font-size="170">🎀</text>
+<text x="300" y="505" text-anchor="middle" font-family="Arial,'Segoe UI',sans-serif" font-size="28" font-weight="700" fill="#33241a">Пинки</text>
+<circle cx="300" cy="565" r="6" fill="#c8102e"/>
+</svg>
