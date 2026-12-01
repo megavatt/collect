@@ -9,7 +9,9 @@ import {
   itemsWord,
 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { getRatingSummary, getVoterId } from "@/lib/rating";
 import ItemGrid, { ItemView } from "@/components/ItemGrid";
+import CollectionRating from "@/components/CollectionRating";
 
 export async function generateMetadata({
   params,
@@ -39,6 +41,8 @@ export default async function CollectionPage({
     include: { items: { orderBy: { position: "asc" } } },
   });
   if (!collection) notFound();
+
+  const rating = await getRatingSummary(collection.id, await getVoterId());
 
   const chainMeta = isChainId(collection.chain)
     ? CHAINS[collection.chain]
@@ -106,6 +110,9 @@ export default async function CollectionPage({
               Источник информации об акции
             </a>
           )}
+          <div className="mt-3">
+            <CollectionRating slug={collection.slug} {...rating} />
+          </div>
         </div>
       </div>
 
