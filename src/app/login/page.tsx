@@ -63,10 +63,6 @@ export default function LoginPage() {
               {busy ? "Входим…" : "Войти"}
             </button>
           </form>
-          <p className="text-secondary small mt-3 mb-0 text-center">
-            Пароль задаётся переменной <code>ADMIN_PASSWORD</code> в файле{" "}
-            <code>.env</code>
-          </p>
         </div>
       </div>
     </div>
