@@ -10,8 +10,17 @@ export interface ItemView {
   isSecret: boolean;
 }
 
-export default function ItemGrid({ items }: { items: ItemView[] }) {
+interface Props {
+  items: ItemView[];
+  collectionTitle: string;
+  chainName: string;
+}
+
+export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
   const [active, setActive] = useState<ItemView | null>(null);
+
+  const altFor = (it: ItemView) =>
+    `${it.name} — коллекция «${collectionTitle}», ${chainName}`;
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -40,7 +49,7 @@ export default function ItemGrid({ items }: { items: ItemView[] }) {
             >
               <div className="item-img-wrap">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={it.image} alt={it.name} loading="lazy" />
+                <img src={it.image} alt={altFor(it)} loading="lazy" />
                 {it.isSecret && (
                   <span className="badge secret-badge">Секретная</span>
                 )}
@@ -70,7 +79,7 @@ export default function ItemGrid({ items }: { items: ItemView[] }) {
               onClick={() => setActive(null)}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={active.image} alt={active.name} />
+            <img src={active.image} alt={altFor(active)} />
             <div className="card-body">
               <h3 className="h5 d-flex align-items-center gap-2 flex-wrap">
                 {active.name}

@@ -1,10 +1,15 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { CHAINS } from "@/lib/chains";
 import { isChainId } from "@/lib/chains";
 import { isStatusId, statusWeight } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import Filters from "@/components/Filters";
 import CollectionCard from "@/components/CollectionCard";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function Home({
   searchParams,

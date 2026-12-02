@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CHAINS, isChainId } from "@/lib/chains";
+import { CHAINS, chainName, isChainId } from "@/lib/chains";
 import {
   STATUSES,
   formatDateRange,
@@ -38,7 +38,11 @@ export default function CollectionCard({
     >
       <div className="cover-wrap">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={coverImage} alt={title} loading="lazy" />
+        <img
+          src={coverImage}
+          alt={`Обложка коллекции «${title}» — ${chainName(chain)}`}
+          loading="lazy"
+        />
       </div>
       <div className="card-body d-flex flex-column">
         <div className="d-flex gap-2 mb-2 flex-wrap">

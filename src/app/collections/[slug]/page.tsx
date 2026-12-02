@@ -10,6 +10,7 @@ import {
 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getRatingSummary, getVoterId } from "@/lib/rating";
+import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 import ItemGrid, { ItemView } from "@/components/ItemGrid";
 import CollectionRating from "@/components/CollectionRating";
 
@@ -25,8 +26,9 @@ export async function generateMetadata({
   });
   if (!collection) return { title: "Коллекция не найдена" };
   return {
-    title: `${collection.title} — Фастфуд Коллекции`,
+    title: `${collection.title} — ${SITE_NAME}`,
     description: collection.description.slice(0, 200),
+    alternates: { canonical: `/collections/${slug}` },
   };
 }
 
@@ -59,8 +61,44 @@ export default async function CollectionPage({
     isSecret: it.isSecret,
   }));
 
+  const chainLabel = chainMeta?.name ?? collection.chain;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: collection.title,
+        description: collection.description,
+        url: `${SITE_URL}/collections/${collection.slug}`,
+        inLanguage: "ru",
+        isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: items.length,
+          itemListElement: items.map((it, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: it.name,
+            image: absoluteUrl(it.image),
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Каталог", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: collection.title },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="container py-4">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Link href="/" className="back-link d-inline-block mb-3">
         <i className="bi bi-arrow-left me-1" />
         Все коллекции
@@ -72,7 +110,7 @@ export default async function CollectionPage({
           <img
             className="collection-cover"
             src={collection.coverImage}
-            alt={collection.title}
+            alt={`Обложка коллекции «${collection.title}» — ${chainLabel}`}
           />
         </div>
         <div className="col-lg-7">
@@ -120,7 +158,11 @@ export default async function CollectionPage({
         Предметы коллекции{" "}
         <span className="text-secondary fw-normal">({items.length})</span>
       </h2>
-      <ItemGrid items={items} />
+      <ItemGrid
+        items={items}
+        collectionTitle={collection.title}
+        chainName={chainLabel}
+      />
     </div>
   );
 }

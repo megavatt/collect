@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Фастфуд Коллекции — мерч из фастфуда",
+  metadataBase: new URL(SITE_URL),
+  title: `${SITE_NAME} — коллекции мерча из фастфуда`,
   description:
     "Каталог коллекционных игрушек и мерча из Вкусно — и точка, ROSTIC'S, Бургер Кинг и Додо Пицца: текущие и завершённые коллекции, предметы, даты акций.",
+  verification: {
+    google: "kKhrViMxIkb_o3qki4bYKEzL8zHy2bQP-aiTVTPLNX8",
+  },
 };
 
 export default function RootLayout({
@@ -16,10 +21,22 @@ export default function RootLayout({
   return (
     <html lang="ru">
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: SITE_NAME,
+              url: SITE_URL,
+              inLanguage: "ru",
+            }),
+          }}
+        />
         <nav className="navbar site-navbar sticky-top">
           <div className="container">
             <Link href="/" className="navbar-brand fw-bold">
-              <span className="brand-emoji">🍔</span> Фастфуд Коллекции
+              <span className="brand-emoji">🍔</span> Собирушка
             </Link>
             <div className="ms-auto d-flex align-items-center gap-2">
               <Link href="/" className="btn btn-sm btn-link nav-link-custom">
@@ -35,7 +52,7 @@ export default function RootLayout({
         <main className="site-main">{children}</main>
         <footer className="site-footer">
           <div className="container d-flex flex-wrap justify-content-between gap-2">
-            <span>Фастфуд Коллекции — каталог коллекционного мерча</span>
+            <span>Собирушка — каталог коллекционного мерча</span>
             <span className="text-secondary">
               Данные об акциях приведены по открытым источникам
             </span>
