@@ -2,8 +2,9 @@ import { randomUUID } from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { isAdmin } from "@/lib/auth";
+import { compressToWebp } from "@/lib/image";
 
-const MAX_SIZE = 5 * 1024 * 1024;
+const MAX_SIZE = 15 * 1024 * 1024;
 
 const EXT_BY_TYPE: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -13,6 +14,13 @@ const EXT_BY_TYPE: Record<string, string> = {
   "image/gif": "gif",
   "image/avif": "avif",
 };
+
+const COMPRESSIBLE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+]);
 
 export async function POST(req: Request) {
   if (!(await isAdmin())) {
@@ -32,13 +40,29 @@ export async function POST(req: Request) {
     );
   }
   if (file.size > MAX_SIZE) {
-    return Response.json({ error: "Файл больше 5 МБ" }, { status: 400 });
+    return Response.json({ error: "Файл больше 15 МБ" }, { status: 400 });
+  }
+
+  const dir = path.join(process.cwd(), "uploads");
+  await fs.mkdir(dir, { recursive: true });
+  const input = Buffer.from(await file.arrayBuffer());
+
+  if (COMPRESSIBLE_TYPES.has(file.type)) {
+    let compressed: Buffer;
+    try {
+      compressed = await compressToWebp(input);
+    } catch {
+      return Response.json(
+        { error: "Не удалось обработать изображение" },
+        { status: 400 }
+      );
+    }
+    const name = `${Date.now()}-${randomUUID().slice(0, 8)}.webp`;
+    await fs.writeFile(path.join(dir, name), compressed);
+    return Response.json({ url: `/api/uploads/${name}` });
   }
 
   const name = `${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`;
-  const dir = path.join(process.cwd(), "uploads");
-  await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
-
+  await fs.writeFile(path.join(dir, name), input);
   return Response.json({ url: `/api/uploads/${name}` });
 }
