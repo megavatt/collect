@@ -18,6 +18,7 @@ export interface CollectionInput {
   endDate: Date | null;
   status: string;
   sourceUrl: string | null;
+  itemTypes: string | null;
 }
 
 type ParseResult =
@@ -98,6 +99,7 @@ export function parseCollectionBody(body: unknown): ParseResult {
       endDate,
       status,
       sourceUrl: str(b.sourceUrl) || null,
+      itemTypes: str(b.itemTypes) || null,
     },
     items,
   };

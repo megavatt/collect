@@ -26,6 +26,7 @@ interface InitialData {
   endDate: string;
   status: string;
   sourceUrl: string;
+  itemTypes: string;
   items: { name: string; description: string; image: string; isSecret: boolean }[];
 }
 
@@ -119,6 +120,7 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
   const [startDate, setStartDate] = useState(initial?.startDate ?? "");
   const [endDate, setEndDate] = useState(initial?.endDate ?? "");
   const [sourceUrl, setSourceUrl] = useState(initial?.sourceUrl ?? "");
+  const [itemTypes, setItemTypes] = useState(initial?.itemTypes ?? "");
   const [items, setItems] = useState<ItemRow[]>(
     initial?.items.map((it) => ({ key: newKey(), ...it })) ?? []
   );
@@ -162,6 +164,7 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
       startDate,
       endDate: endDate || null,
       sourceUrl: sourceUrl || null,
+      itemTypes: itemTypes || null,
       items: items.map((it) => ({
         name: it.name,
         description: it.description,
@@ -293,6 +296,22 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Условия акции, особенности игрушек, состав комбо…"
           />
+        </div>
+        <div className="col-12">
+          <label className="form-label" htmlFor="cf-item-types">
+            Виды предметов (для заголовка страницы)
+          </label>
+          <input
+            id="cf-item-types"
+            className="form-control"
+            value={itemTypes}
+            onChange={(e) => setItemTypes(e.target.value)}
+            placeholder="Например: браслеты и брелоки"
+          />
+          <div className="form-text">
+            Подставляется в заголовок страницы: «Коллекция … — все N
+            предметов: браслеты и брелоки, список и фото».
+          </div>
         </div>
         <div className="col-md-8">
           <ImageField

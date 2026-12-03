@@ -22,11 +22,24 @@ export async function generateMetadata({
   const { slug } = await params;
   const collection = await prisma.collection.findUnique({
     where: { slug },
-    select: { title: true, description: true },
+    select: {
+      title: true,
+      description: true,
+      chain: true,
+      itemTypes: true,
+      _count: { select: { items: true } },
+    },
   });
   if (!collection) return { title: "Коллекция не найдена" };
+  const chainLabel = isChainId(collection.chain)
+    ? CHAINS[collection.chain].name
+    : collection.chain;
+  const count = collection._count.items;
+  const countPart =
+    count === 1 ? "1 предмет" : `все ${count} ${itemsWord(count)}`;
+  const typesPart = collection.itemTypes ? `: ${collection.itemTypes}` : "";
   return {
-    title: `${collection.title} — ${SITE_NAME}`,
+    title: `Коллекция «${collection.title}» ${chainLabel} — ${countPart}${typesPart}, список и фото | ${SITE_NAME}`,
     description: collection.description.slice(0, 200),
     alternates: { canonical: `/collections/${slug}` },
   };
