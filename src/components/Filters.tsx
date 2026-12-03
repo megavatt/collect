@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { CHAINS, CHAIN_IDS } from "@/lib/chains";
+import { CHAINS, CHAIN_IDS, chainPath, isChainId } from "@/lib/chains";
 import { STATUSES, STATUS_IDS } from "@/lib/format";
 
 interface Props {
@@ -16,11 +16,11 @@ export default function Filters({ chain, status, q }: Props) {
   function apply(next: Partial<Props>) {
     const merged = { chain, status, q, ...next };
     const params = new URLSearchParams();
-    if (merged.chain) params.set("chain", merged.chain);
     if (merged.status) params.set("status", merged.status);
     if (merged.q.trim()) params.set("q", merged.q.trim());
     const qs = params.toString();
-    router.push(qs ? `/?${qs}` : "/");
+    const base = isChainId(merged.chain) ? chainPath(merged.chain) : "/";
+    router.push(qs ? `${base}?${qs}` : base);
   }
 
   const hasFilters = Boolean(chain || status || q);
@@ -86,7 +86,9 @@ export default function Filters({ chain, status, q }: Props) {
             <button
               type="button"
               className="btn btn-outline-secondary w-100"
-              onClick={() => router.push("/")}
+              onClick={() =>
+                router.push(isChainId(chain) ? chainPath(chain) : "/")
+              }
             >
               <i className="bi bi-x-lg me-1" />
               Сбросить

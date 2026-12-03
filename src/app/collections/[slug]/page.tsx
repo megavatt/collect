@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CHAINS, isChainId } from "@/lib/chains";
+import { CHAINS, chainPath, isChainId } from "@/lib/chains";
 import {
   STATUSES,
   formatDateRange,
@@ -115,13 +115,14 @@ export default async function CollectionPage({
         </div>
         <div className="col-lg-7">
           <div className="d-flex gap-2 mb-3 flex-wrap">
-            {chainMeta && (
-              <span
+            {chainMeta && isChainId(collection.chain) && (
+              <Link
+                href={chainPath(collection.chain)}
                 className="badge chain-badge"
                 style={{ backgroundColor: chainMeta.color }}
               >
                 {chainMeta.emoji} {chainMeta.name}
-              </span>
+              </Link>
             )}
             <span className={`badge ${statusMeta.badgeClass}`}>
               {statusMeta.label}

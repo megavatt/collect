@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { CHAINS } from "@/lib/chains";
-import { isChainId } from "@/lib/chains";
+import { CHAINS, chainPath, isChainId, type ChainId } from "@/lib/chains";
 import { isStatusId, statusWeight } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import Filters from "@/components/Filters";
@@ -21,8 +21,15 @@ export default async function Home({
   const status = typeof sp.status === "string" ? sp.status : "";
   const q = typeof sp.q === "string" ? sp.q : "";
 
-  const where: { chain?: string; status?: string } = {};
-  if (isChainId(chain)) where.chain = chain;
+  if (isChainId(chain)) {
+    const params = new URLSearchParams();
+    if (isStatusId(status)) params.set("status", status);
+    if (q.trim()) params.set("q", q.trim());
+    const qs = params.toString();
+    permanentRedirect(qs ? `${chainPath(chain)}?${qs}` : chainPath(chain));
+  }
+
+  const where: { status?: string } = {};
   if (isStatusId(status)) where.status = status;
 
   const [collections, totals] = await Promise.all([
@@ -110,13 +117,14 @@ export default async function Home({
 
         <div className="mt-4">
           {Object.entries(CHAINS).map(([id, meta]) => (
-            <span
+            <Link
               key={id}
+              href={chainPath(id as ChainId)}
               className="badge chain-badge me-2 mb-2"
               style={{ backgroundColor: meta.color }}
             >
               {meta.emoji} {meta.name}
-            </span>
+            </Link>
           ))}
         </div>
       </div>
