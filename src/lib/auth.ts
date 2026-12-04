@@ -1,26 +1,15 @@
-import { createHash, createHmac, timingSafeEqual } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import type { User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
-export const ADMIN_COOKIE = "collect_admin";
 export const SESSION_COOKIE = "collect_session";
 export const VK_STATE_COOKIE = "collect_vk_state";
 
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 
-export function adminPassword(): string {
-  return process.env.ADMIN_PASSWORD || "admin123";
-}
-
 export function authSecret(): string {
   return process.env.AUTH_SECRET || "";
-}
-
-export function adminToken(): string {
-  return createHash("sha256")
-    .update(`collect-admin:${adminPassword()}`)
-    .digest("hex");
 }
 
 function sessionSignature(userId: string): string {
@@ -79,8 +68,6 @@ export function isProfileComplete(
 }
 
 export async function isAdmin(): Promise<boolean> {
-  const store = await cookies();
-  if (store.get(ADMIN_COOKIE)?.value === adminToken()) return true;
   const user = await getSessionUser();
   return !!user?.isAdmin;
 }

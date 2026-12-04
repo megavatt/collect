@@ -44,6 +44,14 @@ export default async function RootLayout({
               <Link href="/" className="btn btn-sm btn-link nav-link-custom">
                 Каталог
               </Link>
+              {user?.isAdmin && (
+                <Link
+                  href="/admin"
+                  className="btn btn-sm btn-link nav-link-custom"
+                >
+                  Админка
+                </Link>
+              )}
               {user ? (
                 <Link
                   href="/profile"

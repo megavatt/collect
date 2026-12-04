@@ -31,7 +31,6 @@ export default async function ProfilePage() {
           contact: user.contactEnc
             ? decryptContact(user.contactEnc) ?? ""
             : "",
-          isAdmin: user.isAdmin,
           provider: user.provider,
         }}
       />

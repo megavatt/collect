@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import AdminLoginForm from "@/components/AdminLoginForm";
 import TelegramLogin from "@/components/TelegramLogin";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
 
@@ -36,9 +35,6 @@ export default async function LoginPage({
           <div className="text-center mb-3">
             <span className="display-6">🍔</span>
             <h1 className="h4 mt-2 mb-1">Вход в Собирушку</h1>
-            <p className="text-secondary small mb-0">
-              Профиль для обменов: никнейм, город и доставка
-            </p>
           </div>
 
           {errorMessage && (
@@ -60,11 +56,6 @@ export default async function LoginPage({
               </p>
             )}
           </div>
-
-          <hr className="my-4" />
-
-          <h2 className="h6 mb-3">Вход в админку</h2>
-          <AdminLoginForm />
         </div>
       </div>
     </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CitySelect from "@/components/CitySelect";
 import { DELIVERY_SERVICES, DELIVERY_SERVICE_IDS } from "@/lib/delivery";
@@ -15,7 +14,6 @@ export interface ProfileData {
   delivery: boolean;
   deliveryServices: string[];
   contact: string;
-  isAdmin: boolean;
   provider: string;
 }
 
@@ -35,10 +33,6 @@ export default function ProfileForm({ initial }: { initial: ProfileData }) {
   const [busy, setBusy] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState("");
-
-  const [adminPassword, setAdminPassword] = useState("");
-  const [adminError, setAdminError] = useState("");
-  const [adminBusy, setAdminBusy] = useState(false);
 
   function toggleService(id: string) {
     setServices((prev) =>
@@ -104,24 +98,6 @@ export default function ProfileForm({ initial }: { initial: ProfileData }) {
     router.refresh();
   }
 
-  async function claimAdmin() {
-    setAdminBusy(true);
-    setAdminError("");
-    const res = await fetch("/api/profile/claim-admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: adminPassword }),
-    });
-    if (res.ok) {
-      setAdminPassword("");
-      router.refresh();
-    } else {
-      const data = await res.json().catch(() => null);
-      setAdminError(data?.error ?? "Не удалось подтвердить права");
-    }
-    setAdminBusy(false);
-  }
-
   return (
     <div className="profile-layout">
       <div className="card admin-card">
@@ -152,7 +128,7 @@ export default function ProfileForm({ initial }: { initial: ProfileData }) {
                 {avatarBusy ? "Загружаем…" : "Выбрать фото"}
               </button>
               <div className="form-text">
-                JPG, PNG, WebP, AVIF или GIF, до 5 МБ. Ужмётся автоматически.
+                JPG, PNG, WebP, AVIF или GIF, до 5 МБ.
               </div>
             </div>
           </div>
@@ -236,8 +212,7 @@ export default function ProfileForm({ initial }: { initial: ProfileData }) {
             />
             <div className="form-text">
               <i className="bi bi-lock me-1" />
-              Видно только вам, хранится в зашифрованном виде. Пригодится для
-              связи при обменах.
+              Видно только вам
             </div>
           </div>
 
@@ -258,38 +233,6 @@ export default function ProfileForm({ initial }: { initial: ProfileData }) {
             Вы вошли через{" "}
             {initial.provider === "vk" ? "VK ID" : "Telegram"}.
           </p>
-          {initial.isAdmin ? (
-            <Link href="/admin" className="btn btn-outline-dark btn-sm me-2">
-              <i className="bi bi-gear me-1" />
-              Админка
-            </Link>
-          ) : (
-            <details className="claim-admin mb-3">
-              <summary className="text-secondary small">
-                Я администратор сайта
-              </summary>
-              <div className="mt-2">
-                <input
-                  type="password"
-                  className="form-control form-control-sm mb-2"
-                  placeholder="Пароль администратора"
-                  value={adminPassword}
-                  onChange={(e) => setAdminPassword(e.target.value)}
-                />
-                {adminError && (
-                  <div className="alert alert-danger py-2">{adminError}</div>
-                )}
-                <button
-                  type="button"
-                  className="btn btn-outline-dark btn-sm"
-                  disabled={adminBusy || !adminPassword}
-                  onClick={claimAdmin}
-                >
-                  {adminBusy ? "Проверяем…" : "Подтвердить права"}
-                </button>
-              </div>
-            </details>
-          )}
           <button
             type="button"
             className="btn btn-outline-danger btn-sm"
