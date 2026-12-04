@@ -1,10 +1,11 @@
 import { createHash, randomBytes } from "crypto";
 import { cookies } from "next/headers";
 import { VK_STATE_COOKIE } from "@/lib/auth";
+import { requestOrigin } from "@/lib/site";
 
 export async function GET(req: Request) {
   const clientId = process.env.VK_CLIENT_ID;
-  const origin = new URL(req.url).origin;
+  const origin = requestOrigin(req);
   if (!clientId) {
     return Response.redirect(`${origin}/login`, 302);
   }

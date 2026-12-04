@@ -1,6 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { isProfileComplete, setSessionCookie } from "@/lib/auth";
+import { requestOrigin } from "@/lib/site";
 
 const MAX_AUTH_AGE_SECONDS = 86400;
 
@@ -23,7 +24,7 @@ function verifyTelegramHash(
 }
 
 export async function GET(req: Request) {
-  const origin = new URL(req.url).origin;
+  const origin = requestOrigin(req);
   const fail = () => Response.redirect(`${origin}/login?error=telegram`, 302);
 
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
