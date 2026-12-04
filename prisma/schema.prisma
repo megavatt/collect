@@ -36,6 +36,24 @@ model Item {
   isSecret     Boolean    @default(false)
 }
 
+model User {
+  id               String   @id @default(cuid())
+  provider         String
+  providerId       String
+  nickname         String?  @unique
+  city             String?
+  avatar           String?
+  delivery         Boolean  @default(false)
+  deliveryServices String?
+  // Контакт хранится только в шифрованном виде (AES-256-GCM), виден исключительно владельцу
+  contactEnc       String?
+  isAdmin          Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([provider, providerId])
+}
+
 model Rating {
   id           String     @id @default(cuid())
   collectionId String

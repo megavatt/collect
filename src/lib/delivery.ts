@@ -1,0 +1,27 @@
+export const DELIVERY_SERVICES = {
+  pochta: "Почта России",
+  ozon: "Ozon",
+  cdek: "СДЭК",
+  yandex: "Яндекс Доставка",
+} as const;
+
+export type DeliveryServiceId = keyof typeof DELIVERY_SERVICES;
+
+export const DELIVERY_SERVICE_IDS = Object.keys(
+  DELIVERY_SERVICES
+) as DeliveryServiceId[];
+
+export function isDeliveryServiceId(value: string): value is DeliveryServiceId {
+  return DELIVERY_SERVICE_IDS.includes(value as DeliveryServiceId);
+}
+
+export function parseDeliveryServices(value: string | null): string[] {
+  if (!value) return [];
+  return value.split(",").filter(isDeliveryServiceId);
+}
+
+export function deliveryLabels(value: string | null): string {
+  return parseDeliveryServices(value)
+    .map((id) => DELIVERY_SERVICES[id as DeliveryServiceId])
+    .join(", ");
+}

@@ -26,6 +26,10 @@ export default async function AdminLayout({
             <i className="bi bi-plus-lg me-1" />
             Новая коллекция
           </Link>
+          <Link href="/admin/users" className="btn btn-outline-dark btn-sm">
+            <i className="bi bi-people me-1" />
+            Пользователи
+          </Link>
           <LogoutButton />
         </div>
       </div>

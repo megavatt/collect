@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { getSessionUser } from "@/lib/auth";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
@@ -15,9 +16,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const user = await getSessionUser();
   return (
     <html lang="ru">
       <body>
@@ -42,6 +44,32 @@ export default function RootLayout({
               <Link href="/" className="btn btn-sm btn-link nav-link-custom">
                 Каталог
               </Link>
+              {user ? (
+                <Link
+                  href="/profile"
+                  className="btn btn-sm btn-link nav-link-custom header-user"
+                >
+                  {user.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt=""
+                      className="header-avatar"
+                    />
+                  ) : (
+                    <i className="bi bi-person-circle" />
+                  )}
+                  <span className="header-nickname">
+                    {user.nickname ?? "Профиль"}
+                  </span>
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  className="btn btn-sm btn-outline-dark header-login-btn"
+                >
+                  Войти
+                </Link>
+              )}
             </div>
           </div>
         </nav>
