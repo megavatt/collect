@@ -42,10 +42,6 @@ export default function RootLayout({
               <Link href="/" className="btn btn-sm btn-link nav-link-custom">
                 Каталог
               </Link>
-              <Link href="/admin" className="btn btn-sm btn-outline-dark">
-                <i className="bi bi-gear me-1" />
-                Админка
-              </Link>
             </div>
           </div>
         </nav>
