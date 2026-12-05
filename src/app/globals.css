@@ -509,8 +509,219 @@ a.chain-badge:hover {
   margin-top: 3rem;
 }
 
+/* Сбор коллекции */
+.track-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.track-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid #e5ddd2;
+  background: var(--surface);
+  color: var(--ink-soft);
+  border-radius: 10px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.track-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.track-btn.active-collecting {
+  background: #fdece4;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.track-btn.active-none {
+  background: #f0ece6;
+  border-color: #cfc6ba;
+  color: #7a6f64;
+}
+
+.track-btn.active-none:hover {
+  border-color: #cfc6ba;
+  color: #7a6f64;
+}
+
+.track-btn.active-completed {
+  background: #e6f4ea;
+  border-color: #1e7e34;
+  color: #1e7e34;
+}
+
+.collect-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 320px;
+}
+
+.collect-progress-label {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.collect-progress {
+  height: 8px;
+  border-radius: 8px;
+  background: #ece5da;
+}
+
+.collect-progress .progress-bar {
+  background: var(--accent);
+  border-radius: 8px;
+}
+
+.collect-hint {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.collect-hint a {
+  color: var(--accent);
+}
+
+.progress-badge {
+  background: #fdece4;
+  color: var(--accent);
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.4em 0.7em;
+}
+
+.progress-badge-completed {
+  background: #e6f4ea;
+  color: #1e7e34;
+}
+
+/* Отметки предметов */
+.item-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.item-card-open {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+}
+
+.item-card-open .card-body {
+  flex: 1 1 auto;
+}
+
+.item-mark-row {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid #f0ece6;
+  margin-top: auto;
+}
+
+.mark-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border: 1px solid #e5ddd2;
+  background: var(--surface);
+  color: var(--ink-soft);
+  border-radius: 8px;
+  padding: 0.3rem 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mark-btn:hover {
+  border-color: #cfc6ba;
+  color: var(--ink);
+}
+
+.mark-btn.active-have {
+  background: #e6f4ea;
+  border-color: #1e7e34;
+  color: #1e7e34;
+}
+
+.mark-btn.active-trade {
+  background: #fdf3e3;
+  border-color: #b45309;
+  color: #b45309;
+}
+
+.mark-btn.active-want {
+  background: #e8f0fe;
+  border-color: #1a56b0;
+  color: #1a56b0;
+}
+
+.item-mark-row-large {
+  padding: 0.75rem 0 0;
+  margin-top: 0.75rem;
+}
+
+.item-mark-row-large .mark-btn {
+  font-size: 0.9rem;
+  padding: 0.45rem 0.75rem;
+}
+
+/* Мои коллекции в кабинете */
+.my-collection-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem 1rem;
+}
+
+.my-collection-thumb {
+  width: 72px;
+  height: 45px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #eee5d8;
+  flex-shrink: 0;
+}
+
+.my-collection-title {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.my-collection-title:hover {
+  color: var(--accent);
+}
+
 @media (max-width: 576px) {
   .hero {
     padding: 2rem 0 1.75rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .mark-btn {
+    font-size: 0.65rem;
+    gap: 0.15rem;
   }
 }

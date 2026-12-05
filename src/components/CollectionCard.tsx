@@ -6,8 +6,11 @@ import {
   isStatusId,
   itemsWord,
 } from "@/lib/format";
+import type { TrackStatus } from "@/lib/marks";
+import CollectionProgressBadge from "@/components/collect/CollectionProgressBadge";
 
 interface Props {
+  collectionId: string;
   slug: string;
   title: string;
   chain: string;
@@ -16,9 +19,12 @@ interface Props {
   startDate: string;
   endDate: string | null;
   itemCount: number;
+  loggedIn: boolean;
+  initialProgress: { status: TrackStatus; collected: number } | null;
 }
 
 export default function CollectionCard({
+  collectionId,
   slug,
   title,
   chain,
@@ -27,6 +33,8 @@ export default function CollectionCard({
   startDate,
   endDate,
   itemCount,
+  loggedIn,
+  initialProgress,
 }: Props) {
   const chainMeta = isChainId(chain) ? CHAINS[chain] : null;
   const statusMeta = isStatusId(status) ? STATUSES[status] : STATUSES.ended;
@@ -57,6 +65,12 @@ export default function CollectionCard({
           <span className={`badge ${statusMeta.badgeClass}`}>
             {statusMeta.label}
           </span>
+          <CollectionProgressBadge
+            collectionId={collectionId}
+            loggedIn={loggedIn}
+            initial={initialProgress}
+            total={itemCount}
+          />
         </div>
         <h3 className="card-title h5">{title}</h3>
         <div className="mt-auto pt-2">

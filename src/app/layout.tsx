@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getSessionUser } from "@/lib/auth";
+import MarksSync from "@/components/collect/MarksSync";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
@@ -23,6 +24,7 @@ export default async function RootLayout({
   return (
     <html lang="ru">
       <body>
+        <MarksSync loggedIn={!!user} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { CHAINS, chainPath, isChainId, type ChainId } from "@/lib/chains";
 import { isStatusId, statusWeight } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/auth";
+import { getProgressMap } from "@/lib/collect";
 import Filters from "@/components/Filters";
 import CollectionCard from "@/components/CollectionCard";
 
@@ -59,6 +61,9 @@ export default async function Home({
   const activeCount = totals.filter((c) => c.status === "active").length;
   const itemCount = totals.reduce((sum, c) => sum + c._count.items, 0);
 
+  const user = await getSessionUser();
+  const progress = user ? await getProgressMap(user.id) : {};
+
   return (
     <>
       <section className="hero">
@@ -101,6 +106,7 @@ export default async function Home({
             {visible.map((c) => (
               <div className="col" key={c.id}>
                 <CollectionCard
+                  collectionId={c.id}
                   slug={c.slug}
                   title={c.title}
                   chain={c.chain}
@@ -109,6 +115,8 @@ export default async function Home({
                   startDate={c.startDate.toISOString()}
                   endDate={c.endDate ? c.endDate.toISOString() : null}
                   itemCount={c._count.items}
+                  loggedIn={!!user}
+                  initialProgress={progress[c.id] ?? null}
                 />
               </div>
             ))}

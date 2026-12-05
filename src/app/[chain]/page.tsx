@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { CHAINS, CHAIN_IDS, chainBySlug, chainPath } from "@/lib/chains";
 import { isStatusId, statusWeight } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/auth";
+import { getProgressMap } from "@/lib/collect";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import Filters from "@/components/Filters";
 import CollectionCard from "@/components/CollectionCard";
@@ -67,6 +69,9 @@ export default async function ChainPage({
   const activeCount = collections.filter((c) => c.status === "active").length;
   const itemCount = collections.reduce((sum, c) => sum + c._count.items, 0);
   const heading = `${chainMeta.seoName}: игрушки и коллекции мерча`;
+
+  const user = await getSessionUser();
+  const progress = user ? await getProgressMap(user.id) : {};
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -157,6 +162,7 @@ export default async function ChainPage({
             {visible.map((c) => (
               <div className="col" key={c.id}>
                 <CollectionCard
+                  collectionId={c.id}
                   slug={c.slug}
                   title={c.title}
                   chain={c.chain}
@@ -165,6 +171,8 @@ export default async function ChainPage({
                   startDate={c.startDate.toISOString()}
                   endDate={c.endDate ? c.endDate.toISOString() : null}
                   itemCount={c._count.items}
+                  loggedIn={!!user}
+                  initialProgress={progress[c.id] ?? null}
                 />
               </div>
             ))}

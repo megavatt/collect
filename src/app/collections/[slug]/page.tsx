@@ -9,10 +9,14 @@ import {
   itemsWord,
 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/auth";
+import { getCollectionCollectState } from "@/lib/collect";
 import { getRatingSummary, getVoterId } from "@/lib/rating";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 import ItemGrid, { ItemView } from "@/components/ItemGrid";
 import CollectionRating from "@/components/CollectionRating";
+import MarksProvider from "@/components/collect/MarksProvider";
+import CollectionTracker from "@/components/collect/CollectionTracker";
 
 export async function generateMetadata({
   params,
@@ -56,6 +60,11 @@ export default async function CollectionPage({
     include: { items: { orderBy: { position: "asc" } } },
   });
   if (!collection) notFound();
+
+  const user = await getSessionUser();
+  const collectState = user
+    ? await getCollectionCollectState(user.id, collection.id)
+    : { status: null, marks: {} };
 
   const rating = await getRatingSummary(collection.id, await getVoterId());
 
@@ -107,76 +116,85 @@ export default async function CollectionPage({
   };
 
   return (
-    <div className="container py-4">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <Link href="/" className="back-link d-inline-block mb-3">
-        <i className="bi bi-arrow-left me-1" />
-        Все коллекции
-      </Link>
+    <MarksProvider
+      collectionId={collection.id}
+      slug={collection.slug}
+      loggedIn={!!user}
+      initialStatus={collectState.status}
+      initialMarks={collectState.marks}
+    >
+      <div className="container py-4">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <Link href="/" className="back-link d-inline-block mb-3">
+          <i className="bi bi-arrow-left me-1" />
+          Все коллекции
+        </Link>
 
-      <div className="row g-4 collection-header align-items-start">
-        <div className="col-lg-5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="collection-cover"
-            src={collection.coverImage}
-            alt={`Обложка коллекции «${collection.title}» — ${chainLabel}`}
-          />
-        </div>
-        <div className="col-lg-7">
-          <div className="d-flex gap-2 mb-3 flex-wrap">
-            {chainMeta && isChainId(collection.chain) && (
-              <Link
-                href={chainPath(collection.chain)}
-                className="badge chain-badge"
-                style={{ backgroundColor: chainMeta.color }}
+        <div className="row g-4 collection-header align-items-start">
+          <div className="col-lg-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="collection-cover"
+              src={collection.coverImage}
+              alt={`Обложка коллекции «${collection.title}» — ${chainLabel}`}
+            />
+          </div>
+          <div className="col-lg-7">
+            <div className="d-flex gap-2 mb-3 flex-wrap">
+              {chainMeta && isChainId(collection.chain) && (
+                <Link
+                  href={chainPath(collection.chain)}
+                  className="badge chain-badge"
+                  style={{ backgroundColor: chainMeta.color }}
+                >
+                  {chainMeta.emoji} {chainMeta.name}
+                </Link>
+              )}
+              <span className={`badge ${statusMeta.badgeClass}`}>
+                {statusMeta.label}
+              </span>
+            </div>
+            <h1 className="mb-3">{collection.title}</h1>
+            <div className="meta-line mb-1">
+              <i className="bi bi-calendar3" />
+              {formatDateRange(collection.startDate, collection.endDate)}
+            </div>
+            <div className="meta-line mb-3">
+              <i className="bi bi-collection" />
+              {items.length} {itemsWord(items.length)} в коллекции
+            </div>
+            <p className="mb-3">{collection.description}</p>
+            {collection.sourceUrl && (
+              <a
+                className="source-link"
+                href={collection.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                {chainMeta.emoji} {chainMeta.name}
-              </Link>
+                <i className="bi bi-box-arrow-up-right me-1" />
+                Источник информации об акции
+              </a>
             )}
-            <span className={`badge ${statusMeta.badgeClass}`}>
-              {statusMeta.label}
-            </span>
-          </div>
-          <h1 className="mb-3">{collection.title}</h1>
-          <div className="meta-line mb-1">
-            <i className="bi bi-calendar3" />
-            {formatDateRange(collection.startDate, collection.endDate)}
-          </div>
-          <div className="meta-line mb-3">
-            <i className="bi bi-collection" />
-            {items.length} {itemsWord(items.length)} в коллекции
-          </div>
-          <p className="mb-3">{collection.description}</p>
-          {collection.sourceUrl && (
-            <a
-              className="source-link"
-              href={collection.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <i className="bi bi-box-arrow-up-right me-1" />
-              Источник информации об акции
-            </a>
-          )}
-          <div className="mt-3">
-            <CollectionRating slug={collection.slug} {...rating} />
+            <div className="mt-3">
+              <CollectionRating slug={collection.slug} {...rating} />
+            </div>
+            <CollectionTracker total={items.length} />
           </div>
         </div>
-      </div>
 
-      <h2 className="h4 mt-5 mb-3">
-        Предметы коллекции{" "}
-        <span className="text-secondary fw-normal">({items.length})</span>
-      </h2>
-      <ItemGrid
-        items={items}
-        collectionTitle={collection.title}
-        chainName={chainLabel}
-      />
-    </div>
+        <h2 className="h4 mt-5 mb-3">
+          Предметы коллекции{" "}
+          <span className="text-secondary fw-normal">({items.length})</span>
+        </h2>
+        <ItemGrid
+          items={items}
+          collectionTitle={collection.title}
+          chainName={chainLabel}
+        />
+      </div>
+    </MarksProvider>
   );
 }
