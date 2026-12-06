@@ -713,9 +713,352 @@ a.chain-badge:hover {
   color: var(--accent);
 }
 
+/* Обмены */
+.min-w-0 {
+  min-width: 0;
+}
+
+.exchanges-shell {
+  padding: 2rem 0 3rem;
+  max-width: 960px;
+}
+
+.exchanges-tabs {
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.exchanges-tabs .nav-link {
+  color: var(--ink-soft);
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.4rem 0.9rem;
+}
+
+.exchanges-tabs .nav-link:hover {
+  color: var(--accent);
+}
+
+.exchanges-tabs .nav-link.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.exchanges-tab-badge {
+  background: #fff;
+  color: var(--accent);
+  border-radius: 8px;
+}
+
+.exchanges-tabs .nav-link.active .exchanges-tab-badge {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.exchange-alert {
+  background: #fdf3e3;
+  border: 1px solid #f0dfc0;
+  color: var(--ink);
+  border-radius: 12px;
+  font-size: 0.95rem;
+}
+
+.exchange-alert .alert-link {
+  color: var(--accent);
+}
+
+.exchange-collection-picker {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.exchange-collection-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  width: 180px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 0.6rem;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.15s ease;
+}
+
+.exchange-collection-chip:hover {
+  border-color: #e5ddd2;
+  color: var(--ink);
+}
+
+.exchange-collection-chip.active {
+  border-color: var(--accent);
+}
+
+.exchange-collection-chip img {
+  width: 100%;
+  height: 70px;
+  object-fit: contain;
+  background: #eee5d8;
+  border-radius: 8px;
+}
+
+.exchange-collection-chip-title {
+  font-weight: 600;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.partner-scroller {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+}
+
+.partner-card {
+  width: 300px;
+  flex-shrink: 0;
+}
+
+.partner-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #eee5d8;
+  flex-shrink: 0;
+}
+
+.partner-avatar-placeholder {
+  font-size: 2rem;
+  color: var(--ink-soft);
+  line-height: 1;
+}
+
+.partner-nickname {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exchange-items-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.3rem;
+}
+
+.exchange-items-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.exchange-item-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #fdfbf7;
+  border: 1px solid #ece5da;
+  border-radius: 8px;
+  padding: 0.2rem 0.5rem 0.2rem 0.25rem;
+  font-size: 0.8rem;
+  max-width: 100%;
+}
+
+.exchange-item-chip img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fffaf3;
+  flex-shrink: 0;
+}
+
+.exchange-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exchange-items-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.exchange-collection-thumb {
+  width: 56px;
+  height: 35px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #eee5d8;
+  flex-shrink: 0;
+}
+
+.exchange-state-badge {
+  background: #f0ece6;
+  color: #7a6f64;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.5em 0.7em;
+}
+
+.exchange-accepted-badge {
+  background: #e6f4ea;
+  color: #1e7e34;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.4em 0.7em;
+}
+
+.exchange-archived-badge {
+  background: #f0ece6;
+  color: #7a6f64;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.4em 0.7em;
+}
+
+.exchange-contact {
+  background: #e6f4ea;
+  border: 1px solid #bfe3c8;
+  border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+}
+
+.exchange-contact-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e7e34;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.exchange-contact-value {
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.exchange-contact-until {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* Колокольчик уведомлений */
+.notification-bell {
+  position: relative;
+  display: inline-flex;
+}
+
+.bell-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+  padding: 0.25rem 0.5rem;
+  line-height: 1;
+}
+
+.bell-btn:hover {
+  color: var(--accent);
+}
+
+.bell-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.15em 0.4em;
+  min-width: 16px;
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(340px, calc(100vw - 2rem));
+  max-height: 420px;
+  overflow-y: auto;
+  z-index: 1060;
+}
+
+.notification-header {
+  font-weight: 700;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid #f0ece6;
+}
+
+.notification-empty {
+  padding: 1rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.notification-item {
+  display: flex;
+  gap: 0.6rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: start;
+  padding: 0.6rem 0.9rem;
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+
+.notification-item:hover {
+  background: #fdfbf7;
+}
+
+.notification-item.unread {
+  background: #fdece4;
+}
+
+.notification-item.unread:hover {
+  background: #fbe3d5;
+}
+
+.notification-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.notification-time {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
 @media (max-width: 576px) {
   .hero {
     padding: 2rem 0 1.75rem;
+  }
+
+  .exchange-items-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .partner-card {
+    width: 270px;
   }
 }
 

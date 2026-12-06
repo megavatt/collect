@@ -1,0 +1,51 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+export default function ProposeButton({
+  collectionId,
+  toUserId,
+}: {
+  collectionId: string;
+  toUserId: string;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function propose() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/exchanges", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collectionId, toUserId }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || "Не удалось отправить предложение");
+      }
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Не удалось отправить предложение");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        className="btn btn-sm btn-accent w-100"
+        onClick={propose}
+        disabled={busy}
+      >
+        <i className="bi bi-arrow-left-right me-1" />
+        {busy ? "Отправка…" : "Предложить обмен"}
+      </button>
+      {error && <div className="small text-danger mt-1">{error}</div>}
+    </div>
+  );
+}

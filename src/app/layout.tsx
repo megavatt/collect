@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getSessionUser } from "@/lib/auth";
 import MarksSync from "@/components/collect/MarksSync";
+import NotificationBell from "@/components/exchanges/NotificationBell";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
@@ -46,6 +47,14 @@ export default async function RootLayout({
               <Link href="/" className="btn btn-sm btn-link nav-link-custom">
                 Каталог
               </Link>
+              {user && (
+                <Link
+                  href="/exchanges"
+                  className="btn btn-sm btn-link nav-link-custom"
+                >
+                  Обмены
+                </Link>
+              )}
               {user?.isAdmin && (
                 <Link
                   href="/admin"
@@ -54,6 +63,7 @@ export default async function RootLayout({
                   Админка
                 </Link>
               )}
+              {user && <NotificationBell />}
               {user ? (
                 <Link
                   href="/profile"

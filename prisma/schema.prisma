@@ -22,6 +22,7 @@ model Collection {
   items       Item[]
   ratings     Rating[]
   trackedBy   UserCollection[]
+  exchanges   Exchange[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 }
@@ -47,11 +48,15 @@ model User {
   avatar           String?
   delivery         Boolean  @default(false)
   deliveryServices String?
-  // Контакт хранится только в шифрованном виде (AES-256-GCM), виден исключительно владельцу
+  // Контакт хранится только в шифрованном виде (AES-256-GCM); вне кабинета
+  // открывается только участнику принятого обмена на 3 дня
   contactEnc       String?
   isAdmin          Boolean          @default(false)
   trackedCollections UserCollection[]
   itemMarks        UserItem[]
+  exchangesFrom    Exchange[]       @relation("ExchangeFrom")
+  exchangesTo      Exchange[]       @relation("ExchangeTo")
+  notifications    Notification[]
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
@@ -98,4 +103,37 @@ model Rating {
   updatedAt    DateTime   @updatedAt
 
   @@unique([collectionId, voterId])
+}
+
+// Предложение обмена по коллекции: pending | accepted | declined.
+// Контакт участников открыт 3 дня после acceptedAt, дальше обмен уходит в архив
+model Exchange {
+  id           String     @id @default(cuid())
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  fromUserId   String
+  fromUser     User       @relation("ExchangeFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUserId     String
+  toUser       User       @relation("ExchangeTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  status       String     @default("pending")
+  acceptedAt   DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([toUserId, status])
+  @@index([fromUserId, status])
+}
+
+// История последних 10 уведомлений пользователя (обмены)
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  text      String
+  link      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

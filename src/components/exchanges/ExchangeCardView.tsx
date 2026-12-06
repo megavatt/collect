@@ -1,0 +1,103 @@
+import Link from "next/link";
+import type { ExchangeCard } from "@/lib/exchanges";
+import { formatDate } from "@/lib/format";
+import ExchangeItems from "@/components/exchanges/ExchangeItems";
+import RespondButtons from "@/components/exchanges/RespondButtons";
+
+export default function ExchangeCardView({
+  card,
+  direction,
+}: {
+  card: ExchangeCard;
+  direction: "incoming" | "outgoing";
+}) {
+  const { counterpart } = card;
+  return (
+    <div className="card admin-card exchange-card">
+      <div className="card-body">
+        <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="exchange-collection-thumb"
+            src={card.collection.coverImage}
+            alt=""
+          />
+          <Link
+            href={`/collections/${card.collection.slug}`}
+            className="my-collection-title"
+          >
+            {card.collection.title}
+          </Link>
+          {card.status === "pending" ? (
+            <span className="badge progress-badge">
+              <i className="bi bi-hourglass-split me-1" />
+              {direction === "incoming" ? "Ждёт вашего ответа" : "Ждём ответа"}
+            </span>
+          ) : (
+            <span className="badge exchange-accepted-badge">
+              <i className="bi bi-check-circle me-1" />
+              Принято
+            </span>
+          )}
+          <span className="meta-line ms-auto">
+            {formatDate(card.createdAt)}
+          </span>
+        </div>
+        <div className="d-flex align-items-center gap-2 mb-2">
+          {counterpart.avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="partner-avatar" src={counterpart.avatar} alt="" />
+          ) : (
+            <i className="bi bi-person-circle partner-avatar-placeholder" />
+          )}
+          <div className="min-w-0">
+            <div className="partner-nickname">{counterpart.nickname}</div>
+            {counterpart.city && (
+              <div className="meta-line">
+                <i className="bi bi-geo-alt" />
+                {counterpart.city}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="exchange-items-grid">
+          <ExchangeItems
+            label={`${counterpart.nickname} ищет`}
+            icon="bi-search"
+            items={card.wants}
+            emptyText="Ничего не ищет"
+          />
+          <ExchangeItems
+            label={`${counterpart.nickname} меняет`}
+            icon="bi-arrow-left-right"
+            items={card.trades}
+            emptyText="Пока ничего не меняет"
+          />
+        </div>
+        {card.status === "accepted" &&
+          (card.contact ? (
+            <div className="exchange-contact mt-2">
+              <div className="exchange-contact-label">
+                <i className="bi bi-chat-dots me-1" />
+                Контакт для связи
+              </div>
+              <div className="exchange-contact-value">{card.contact}</div>
+              {card.contactUntil && (
+                <div className="exchange-contact-until">
+                  Открыт до {formatDate(card.contactUntil)} — дальше обмен
+                  уйдёт в архив
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-secondary small mt-2">
+              Контакт не указан
+            </div>
+          ))}
+        {direction === "incoming" && card.status === "pending" && (
+          <RespondButtons exchangeId={card.id} />
+        )}
+      </div>
+    </div>
+  );
+}
