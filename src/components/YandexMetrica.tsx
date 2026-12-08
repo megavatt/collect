@@ -1,0 +1,70 @@
+"use client";
+
+import { Suspense, useEffect, useRef } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+
+const COUNTER_ID = 114958706;
+
+type YmFunction = {
+  (...args: unknown[]): void;
+  a?: unknown[][];
+  l?: number;
+};
+
+declare global {
+  interface Window {
+    ym?: YmFunction;
+  }
+}
+
+function loadCounter() {
+  if (window.ym) return;
+  const ym: YmFunction = (...args) => {
+    (ym.a = ym.a ?? []).push(args);
+  };
+  ym.l = Date.now();
+  window.ym = ym;
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://mc.yandex.ru/metrika/tag.js?id=${COUNTER_ID}`;
+  document.head.appendChild(script);
+
+  // defer отключает автохит при инициализации: просмотры шлём вручную при смене
+  // маршрута, иначе первая страница считается дважды (ssr:true сам по себе её не отключает).
+  ym(COUNTER_ID, "init", {
+    ssr: true,
+    defer: true,
+    webvisor: true,
+    clickmap: true,
+    ecommerce: "dataLayer",
+    accurateTrackBounce: true,
+    trackLinks: true,
+  });
+}
+
+function MetricaHits() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const lastUrl = useRef<string | null>(null);
+
+  useEffect(() => {
+    loadCounter();
+    const query = searchParams.toString();
+    const url = `${window.location.origin}${pathname}${query ? `?${query}` : ""}`;
+    if (lastUrl.current === url) return;
+    const referer = lastUrl.current ?? document.referrer;
+    lastUrl.current = url;
+    window.ym?.(COUNTER_ID, "hit", url, { referer });
+  }, [pathname, searchParams]);
+
+  return null;
+}
+
+export default function YandexMetrica() {
+  return (
+    <Suspense fallback={null}>
+      <MetricaHits />
+    </Suspense>
+  );
+}

@@ -4,6 +4,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getSessionUser } from "@/lib/auth";
 import MarksSync from "@/components/collect/MarksSync";
 import NotificationBell from "@/components/exchanges/NotificationBell";
+import YandexMetrica from "@/components/YandexMetrica";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
@@ -25,6 +26,16 @@ export default async function RootLayout({
   return (
     <html lang="ru">
       <body>
+        <YandexMetrica />
+        <noscript>
+          <div>
+            <img
+              src="https://mc.yandex.ru/watch/114958706"
+              style={{ position: "absolute", left: "-9999px" }}
+              alt=""
+            />
+          </div>
+        </noscript>
         <MarksSync loggedIn={!!user} />
         <script
           type="application/ld+json"
