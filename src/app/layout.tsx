@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, VK_GROUP_URL } from "@/lib/site";
 import { getSessionUser } from "@/lib/auth";
+import VkIcon from "@/components/VkIcon";
 import MarksSync from "@/components/collect/MarksSync";
 import NotificationBell from "@/components/exchanges/NotificationBell";
 import YandexMetrica from "@/components/YandexMetrica";
@@ -55,6 +56,16 @@ export default async function RootLayout({
               <span className="brand-emoji">🍔</span> Собирушка
             </Link>
             <div className="ms-auto d-flex align-items-center gap-2">
+              <a
+                href={VK_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="vk-link vk-link-header"
+                title="Группа Собирушки ВКонтакте"
+                aria-label="Группа Собирушки ВКонтакте"
+              >
+                <VkIcon />
+              </a>
               <Link href="/" className="btn btn-sm btn-link nav-link-custom">
                 Каталог
               </Link>
@@ -108,6 +119,15 @@ export default async function RootLayout({
         <footer className="site-footer">
           <div className="container d-flex flex-wrap justify-content-between gap-2">
             <span>Собирушка — каталог коллекционного мерча</span>
+            <a
+              href={VK_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="vk-link"
+            >
+              <VkIcon />
+              Группа ВКонтакте
+            </a>
             <span className="text-secondary">
               Данные об акциях приведены по открытым источникам
             </span>

@@ -1,5 +1,6 @@
 export const SITE_NAME = "Собирушка";
 export const SITE_URL = "https://sobirushka.ru";
+export const VK_GROUP_URL = "https://vk.ru/sobirushka_ru";
 
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path;

@@ -40,13 +40,16 @@ export default function ProposeButton({
     <div>
       <button
         type="button"
-        className={`btn btn-sm btn-accent${compact ? "" : " w-100"}`}
+        className={`btn btn-sm btn-accent${compact ? " exchange-action-compact" : " w-100"}`}
         onClick={propose}
         disabled={busy}
         title={compact ? "Предложить обмен" : undefined}
+        aria-label="Предложить обмен"
       >
-        <i className="bi bi-arrow-left-right me-1" />
-        {busy ? "Отправка…" : compact ? "Обмен" : "Предложить обмен"}
+        <i className="bi bi-arrow-left-right exchange-action-icon" />
+        <span className="exchange-action-label">
+          {busy ? "Отправка…" : compact ? "Обмен" : "Предложить обмен"}
+        </span>
       </button>
       {error && <div className="small text-danger mt-1">{error}</div>}
     </div>

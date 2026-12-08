@@ -163,7 +163,7 @@ export default function PartnersView({
           </div>
         </div>
       ) : view === "cards" ? (
-        <div className="partner-scroller">
+        <div className="partner-grid">
           {filtered.map((p) => (
             <PartnerCard
               key={p.user.id}

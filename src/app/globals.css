@@ -53,6 +53,40 @@ body {
   color: var(--accent);
 }
 
+/* Ссылка на группу VK */
+.vk-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #0077ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vk-link:hover {
+  color: #0059b3;
+}
+
+.vk-link svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.vk-link-header {
+  padding: 0.2rem;
+  border-radius: 8px;
+}
+
+.vk-link-header svg {
+  width: 22px;
+  height: 22px;
+}
+
+.vk-link-header:hover {
+  background: #eaf3ff;
+}
+
 /* Hero */
 .hero {
   background: linear-gradient(120deg, #2b1a12 0%, #502314 55%, #8a3a12 100%);
@@ -818,16 +852,10 @@ a.chain-badge:hover {
   overflow: hidden;
 }
 
-.partner-scroller {
-  display: flex;
+.partner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
   gap: 1rem;
-  overflow-x: auto;
-  padding-bottom: 0.75rem;
-}
-
-.partner-card {
-  width: 300px;
-  flex-shrink: 0;
 }
 
 .partner-avatar {
@@ -907,8 +935,35 @@ a.chain-badge:hover {
   overflow: hidden;
 }
 
+/* Фиксированные ширины колонок: таблица вмещается в контейнер без прокрутки */
 .exchange-table {
   font-size: 0.9rem;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.ex-col-user {
+  width: 22%;
+}
+
+.ex-col-city {
+  width: 12%;
+}
+
+.ex-col-delivery {
+  width: 15%;
+}
+
+.ex-col-wants {
+  width: 20%;
+}
+
+.ex-col-trades {
+  width: 20%;
+}
+
+.ex-col-action {
+  width: 11%;
 }
 
 .exchange-table thead th {
@@ -917,7 +972,6 @@ a.chain-badge:hover {
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--ink-soft);
-  white-space: nowrap;
   border-bottom: 1px solid #ece5da;
   padding: 0.6rem 0.75rem;
 }
@@ -925,6 +979,15 @@ a.chain-badge:hover {
 .exchange-table td {
   padding: 0.6rem 0.75rem;
   border-bottom: 1px solid #f0ece6;
+  overflow-wrap: anywhere;
+}
+
+.exchange-table .ex-col-action {
+  padding: 0.6rem 0.4rem;
+}
+
+.exchange-action-icon {
+  margin-right: 0.25rem;
 }
 
 .exchange-table tbody tr:last-child td {
@@ -941,12 +1004,7 @@ a.chain-badge:hover {
 }
 
 .exchange-table-city {
-  white-space: nowrap;
   color: var(--ink-soft);
-}
-
-.exchange-table-items {
-  max-width: 300px;
 }
 
 .exchange-table .exchange-item-chip {
@@ -962,6 +1020,10 @@ a.chain-badge:hover {
 .exchange-table-action {
   white-space: nowrap;
   text-align: end;
+}
+
+.exchange-table-action .small {
+  white-space: normal;
 }
 
 .exchange-items-grid {
@@ -1076,7 +1138,6 @@ a.chain-badge:hover {
 .exchange-table-delivery {
   color: var(--ink-soft);
   font-size: 0.85rem;
-  max-width: 180px;
 }
 
 .exchange-confirm-action {
@@ -1256,6 +1317,118 @@ a.chain-badge:hover {
   color: var(--ink-soft);
 }
 
+/* Компактная таблица обменов: на узких экранах кнопка — иконка, чипы — миниатюры */
+@media (max-width: 991.98px) {
+  .exchange-action-compact .exchange-action-label {
+    display: none;
+  }
+
+  .exchange-action-compact .exchange-action-icon {
+    margin-right: 0;
+  }
+
+  .exchange-table {
+    font-size: 0.85rem;
+  }
+
+  .exchange-table thead th,
+  .exchange-table td {
+    padding: 0.5rem;
+  }
+
+  .exchange-table .ex-col-action {
+    padding: 0.5rem 0.25rem;
+  }
+
+  .ex-col-user {
+    width: 24%;
+  }
+
+  .ex-col-city {
+    width: 13%;
+  }
+
+  .ex-col-delivery {
+    width: 15%;
+  }
+
+  .ex-col-wants {
+    width: 20%;
+  }
+
+  .ex-col-trades {
+    width: 20%;
+  }
+
+  .ex-col-action {
+    width: 8%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .exchange-table {
+    font-size: 0.8rem;
+  }
+
+  .exchange-table thead th {
+    font-size: 0.65rem;
+    padding: 0.4rem 0.3rem;
+  }
+
+  .exchange-table td {
+    padding: 0.4rem 0.3rem;
+  }
+
+  .exchange-table .ex-col-action {
+    padding: 0.4rem 0.15rem;
+  }
+
+  .exchange-table-action .btn {
+    padding: 0.2rem 0.35rem;
+  }
+
+  .ex-col-user {
+    width: 27%;
+  }
+
+  .ex-col-city {
+    width: 13%;
+  }
+
+  .ex-col-delivery {
+    width: 14%;
+  }
+
+  .ex-col-wants {
+    width: 17.5%;
+  }
+
+  .ex-col-trades {
+    width: 17.5%;
+  }
+
+  .ex-col-action {
+    width: 11%;
+  }
+
+  .exchange-table .exchange-item-name {
+    display: none;
+  }
+
+  .exchange-table .exchange-item-chip {
+    padding: 0.1rem;
+  }
+
+  .exchange-table-avatar {
+    width: 24px;
+    height: 24px;
+  }
+
+  .exchange-table-avatar-placeholder {
+    font-size: 1.2rem;
+  }
+}
+
 @media (max-width: 576px) {
   .hero {
     padding: 2rem 0 1.75rem;
@@ -1263,10 +1436,6 @@ a.chain-badge:hover {
 
   .exchange-items-grid {
     grid-template-columns: 1fr;
-  }
-
-  .partner-card {
-    width: 270px;
   }
 }
 

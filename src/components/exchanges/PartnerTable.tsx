@@ -20,7 +20,7 @@ function ItemChips({ items }: { items: ExchangeItemInfo[] }) {
   );
 }
 
-// Компактный вид списка партнёров: пользователь, город, Ищет, Меняет, действие
+// Компактный вид списка партнёров: все колонки вмещаются без прокрутки
 export default function PartnerTable({
   partners,
   collectionId,
@@ -32,68 +32,70 @@ export default function PartnerTable({
 }) {
   return (
     <div className="card admin-card exchange-table-card">
-      <div className="table-responsive">
-        <table className="table exchange-table align-middle mb-0">
-          <thead>
-            <tr>
-              <th>Пользователь</th>
-              <th>Город</th>
-              <th>Меняется через</th>
-              <th>Ищет</th>
-              <th>Меняет</th>
-              <th>
-                <span className="visually-hidden">Действие</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {partners.map((p) => (
-              <tr key={p.user.id}>
-                <td>
-                  <div className="d-flex align-items-center gap-2">
-                    {p.user.avatar ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        className="partner-avatar exchange-table-avatar"
-                        src={p.user.avatar}
-                        alt=""
-                      />
-                    ) : (
-                      <i className="bi bi-person-circle partner-avatar-placeholder exchange-table-avatar-placeholder" />
-                    )}
-                    <span className="partner-nickname">{p.user.nickname}</span>
-                    <UserRatingBadge
-                      userId={p.user.id}
-                      nickname={p.user.nickname}
-                      rating={p.user.rating}
+      <table className="table exchange-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th className="ex-col-user">Пользователь</th>
+            <th className="ex-col-city">Город</th>
+            <th className="ex-col-delivery">Меняется через</th>
+            <th className="ex-col-wants">Ищет</th>
+            <th className="ex-col-trades">Меняет</th>
+            <th className="ex-col-action">
+              <span className="visually-hidden">Действие</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {partners.map((p) => (
+            <tr key={p.user.id}>
+              <td>
+                <div className="d-flex align-items-center gap-2">
+                  {p.user.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      className="partner-avatar exchange-table-avatar"
+                      src={p.user.avatar}
+                      alt=""
                     />
-                  </div>
-                </td>
-                <td className="exchange-table-city">{p.user.city}</td>
-                <td className="exchange-table-delivery">
-                  {deliveryServiceLabels(p.user.deliveryServices) || (
-                    <span className="text-secondary">Не указано</span>
+                  ) : (
+                    <i className="bi bi-person-circle partner-avatar-placeholder exchange-table-avatar-placeholder" />
                   )}
-                </td>
-                <td>
-                  <ItemChips items={p.wants} />
-                </td>
-                <td>
-                  <ItemChips items={p.trades} />
-                </td>
-                <td className="exchange-table-action">
-                  <PartnerAction
-                    partner={p}
-                    collectionId={collectionId}
-                    canPropose={canPropose}
-                    compact
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                  <div className="min-w-0 flex-grow-1">
+                    <div className="d-flex align-items-center gap-2 flex-wrap">
+                      <span className="partner-nickname">{p.user.nickname}</span>
+                      <UserRatingBadge
+                        userId={p.user.id}
+                        nickname={p.user.nickname}
+                        rating={p.user.rating}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td className="exchange-table-city">{p.user.city}</td>
+              <td className="exchange-table-delivery">
+                {deliveryServiceLabels(p.user.deliveryServices) || (
+                  <span className="text-secondary">Не указано</span>
+                )}
+              </td>
+              <td>
+                <ItemChips items={p.wants} />
+              </td>
+              <td>
+                <ItemChips items={p.trades} />
+              </td>
+              <td className="exchange-table-action">
+                <PartnerAction
+                  partner={p}
+                  collectionId={collectionId}
+                  canPropose={canPropose}
+                  compact
+                />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
