@@ -69,6 +69,11 @@ export default function PartnerTable({
                         rating={p.user.rating}
                       />
                     </div>
+                    <div className="exchange-table-user-meta">{p.user.city}</div>
+                    <div className="exchange-table-user-meta">
+                      {deliveryServiceLabels(p.user.deliveryServices) ||
+                        "Не указано"}
+                    </div>
                   </div>
                 </div>
               </td>

@@ -468,11 +468,19 @@ a.chain-badge:hover {
   min-height: 40px;
 }
 
+.header-actions {
+  gap: 0.5rem;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .header-user {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   text-decoration: none;
+  min-width: 0;
 }
 
 .header-avatar {
@@ -488,6 +496,25 @@ a.chain-badge:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* На телефонах никнейм скрываем (остаётся аватар), меню compactнее и переносится */
+@media (max-width: 575.98px) {
+  .header-nickname {
+    display: none;
+  }
+
+  .header-actions {
+    gap: 0.25rem;
+  }
+
+  .site-navbar .nav-link-custom {
+    padding: 0.25rem;
+  }
+
+  .bell-btn {
+    padding: 0.25rem;
+  }
 }
 
 .profile-shell {
@@ -1007,6 +1034,11 @@ a.chain-badge:hover {
   color: var(--ink-soft);
 }
 
+/* Город и доставка под ником — показываются только на телефонах */
+.exchange-table-user-meta {
+  display: none;
+}
+
 .exchange-table .exchange-item-chip {
   font-size: 0.75rem;
   padding: 0.1rem 0.4rem 0.1rem 0.15rem;
@@ -1388,27 +1420,34 @@ a.chain-badge:hover {
   }
 
   .ex-col-user {
-    width: 27%;
-  }
-
-  .ex-col-city {
-    width: 13%;
-  }
-
-  .ex-col-delivery {
-    width: 14%;
+    width: 38%;
   }
 
   .ex-col-wants {
-    width: 17.5%;
+    width: 25%;
   }
 
   .ex-col-trades {
-    width: 17.5%;
+    width: 25%;
   }
 
   .ex-col-action {
-    width: 11%;
+    width: 12%;
+  }
+
+  .ex-col-city,
+  .exchange-table-city,
+  .ex-col-delivery,
+  .exchange-table-delivery {
+    display: none;
+  }
+
+  .exchange-table-user-meta {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
   }
 
   .exchange-table .exchange-item-name {

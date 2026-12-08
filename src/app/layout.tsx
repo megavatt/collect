@@ -55,7 +55,7 @@ export default async function RootLayout({
             <Link href="/" className="navbar-brand fw-bold">
               <span className="brand-emoji">🍔</span> Собирушка
             </Link>
-            <div className="ms-auto d-flex align-items-center gap-2">
+            <div className="ms-auto d-flex align-items-center header-actions">
               <a
                 href={VK_GROUP_URL}
                 target="_blank"
