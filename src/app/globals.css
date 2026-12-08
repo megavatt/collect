@@ -894,6 +894,76 @@ a.chain-badge:hover {
   white-space: nowrap;
 }
 
+.exchange-view-toggle {
+  flex-shrink: 0;
+}
+
+.exchange-view-toggle .btn {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.exchange-table-card {
+  overflow: hidden;
+}
+
+.exchange-table {
+  font-size: 0.9rem;
+}
+
+.exchange-table thead th {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  border-bottom: 1px solid #ece5da;
+  padding: 0.6rem 0.75rem;
+}
+
+.exchange-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #f0ece6;
+}
+
+.exchange-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.exchange-table-avatar {
+  width: 28px;
+  height: 28px;
+}
+
+.exchange-table-avatar-placeholder {
+  font-size: 1.4rem;
+}
+
+.exchange-table-city {
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+.exchange-table-items {
+  max-width: 300px;
+}
+
+.exchange-table .exchange-item-chip {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.4rem 0.1rem 0.15rem;
+}
+
+.exchange-table .exchange-item-chip img {
+  width: 20px;
+  height: 20px;
+}
+
+.exchange-table-action {
+  white-space: nowrap;
+  text-align: end;
+}
+
 .exchange-items-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

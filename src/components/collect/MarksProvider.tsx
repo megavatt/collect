@@ -11,6 +11,7 @@ import {
 import {
   getMarksSnapshot,
   getServerMarksSnapshot,
+  isTrackStatus,
   setLocalCollection,
   subscribeMarks,
   type ItemMark,
@@ -71,7 +72,11 @@ export default function MarksProvider({
   const marks = loggedIn ? serverMarks : localEntry?.items ?? NO_MARKS;
 
   const persist = useCallback(
-    async (url: string, body: { status: string }, revert: () => void) => {
+    async (
+      url: string,
+      body: { status: string },
+      revert: () => void
+    ): Promise<Record<string, unknown> | null> => {
       setError(null);
       try {
         const res = await fetch(url, {
@@ -83,9 +88,11 @@ export default function MarksProvider({
           const data = await res.json().catch(() => null);
           throw new Error(data?.error || "Не удалось сохранить");
         }
+        return await res.json().catch(() => null);
       } catch (e) {
         revert();
         setError(e instanceof Error ? e.message : "Не удалось сохранить");
+        return null;
       }
     },
     []
@@ -126,10 +133,21 @@ export default function MarksProvider({
           `/api/items/${itemId}/mark`,
           { status: next[itemId] ?? "none" },
           () => setServerMarks(prev)
-        );
+        ).then((data) => {
+          // Сервер мог автоматически включить «Собираю» — заполняем пустой статус
+          if (data && isTrackStatus(data.trackStatus)) {
+            const trackStatus = data.trackStatus;
+            setServerStatus((prevStatus) => prevStatus ?? trackStatus);
+          }
+        });
       } else {
+        // «Ищу»/«Меняю» автоматически включают «Собираю», если статус ещё не выбран
+        const nextStatus =
+          !status && (next[itemId] === "want" || next[itemId] === "trade")
+            ? "collecting"
+            : status;
         setLocalCollection(collectionId, {
-          ...(status ? { status } : {}),
+          ...(nextStatus ? { status: nextStatus } : {}),
           items: next,
         });
       }

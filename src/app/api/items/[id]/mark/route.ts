@@ -14,7 +14,7 @@ export async function POST(
   const { id } = await params;
   const item = await prisma.item.findUnique({
     where: { id },
-    select: { id: true },
+    select: { id: true, collectionId: true },
   });
   if (!item) {
     return Response.json({ error: "Предмет не найден" }, { status: 404 });
@@ -30,13 +30,41 @@ export async function POST(
     await prisma.userItem.deleteMany({
       where: { userId: user.id, itemId: id },
     });
-    return Response.json({ status: null });
+  } else {
+    await prisma.userItem.upsert({
+      where: { userId_itemId: { userId: user.id, itemId: id } },
+      create: { userId: user.id, itemId: id, status },
+      update: { status },
+    });
+
+    // «Ищу»/«Меняю» автоматически включают «Собираю», если статус ещё не выбран;
+    // уже выбранный статус («Собираю»/«Собрал») не трогаем (update: {})
+    if (status === "want" || status === "trade") {
+      await prisma.userCollection.upsert({
+        where: {
+          userId_collectionId: {
+            userId: user.id,
+            collectionId: item.collectionId,
+          },
+        },
+        create: {
+          userId: user.id,
+          collectionId: item.collectionId,
+          status: "collecting",
+        },
+        update: {},
+      });
+    }
   }
 
-  await prisma.userItem.upsert({
-    where: { userId_itemId: { userId: user.id, itemId: id } },
-    create: { userId: user.id, itemId: id, status },
-    update: { status },
+  const track = await prisma.userCollection.findUnique({
+    where: {
+      userId_collectionId: { userId: user.id, collectionId: item.collectionId },
+    },
+    select: { status: true },
   });
-  return Response.json({ status });
+  return Response.json({
+    status: status === "none" ? null : status,
+    trackStatus: track?.status ?? null,
+  });
 }

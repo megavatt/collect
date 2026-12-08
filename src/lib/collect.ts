@@ -70,6 +70,19 @@ export async function getProgressMap(
   return result;
 }
 
+// Сколько пользователей собирают каждую коллекцию: «Собираю» + «Собрал»
+// (лейбл «Собирают» в каталоге)
+export async function getCollectingCounts(): Promise<Record<string, number>> {
+  const rows = await prisma.userCollection.groupBy({
+    by: ["collectionId"],
+    where: { status: { in: ["collecting", "completed"] } },
+    _count: { _all: true },
+  });
+  const counts: Record<string, number> = {};
+  for (const row of rows) counts[row.collectionId] = row._count._all;
+  return counts;
+}
+
 export interface MyCollectionEntry {
   slug: string;
   title: string;

@@ -5,6 +5,7 @@ import {
   formatDateRange,
   isStatusId,
   itemsWord,
+  peopleWord,
 } from "@/lib/format";
 import type { TrackStatus } from "@/lib/marks";
 import CollectionProgressBadge from "@/components/collect/CollectionProgressBadge";
@@ -19,6 +20,7 @@ interface Props {
   startDate: string;
   endDate: string | null;
   itemCount: number;
+  collectingCount: number;
   loggedIn: boolean;
   initialProgress: { status: TrackStatus; collected: number } | null;
 }
@@ -33,6 +35,7 @@ export default function CollectionCard({
   startDate,
   endDate,
   itemCount,
+  collectingCount,
   loggedIn,
   initialProgress,
 }: Props) {
@@ -82,6 +85,12 @@ export default function CollectionCard({
             <i className="bi bi-collection" />
             {itemCount} {itemsWord(itemCount)}
           </div>
+          {collectingCount > 0 && (
+            <div className="meta-line">
+              <i className="bi bi-people" />
+              Собирают {collectingCount} {peopleWord(collectingCount)}
+            </div>
+          )}
         </div>
       </div>
     </Link>

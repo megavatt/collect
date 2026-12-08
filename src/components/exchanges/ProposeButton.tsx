@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 export default function ProposeButton({
   collectionId,
   toUserId,
+  compact = false,
 }: {
   collectionId: string;
   toUserId: string;
+  compact?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -38,12 +40,13 @@ export default function ProposeButton({
     <div>
       <button
         type="button"
-        className="btn btn-sm btn-accent w-100"
+        className={`btn btn-sm btn-accent${compact ? "" : " w-100"}`}
         onClick={propose}
         disabled={busy}
+        title={compact ? "Предложить обмен" : undefined}
       >
         <i className="bi bi-arrow-left-right me-1" />
-        {busy ? "Отправка…" : "Предложить обмен"}
+        {busy ? "Отправка…" : compact ? "Обмен" : "Предложить обмен"}
       </button>
       {error && <div className="small text-danger mt-1">{error}</div>}
     </div>

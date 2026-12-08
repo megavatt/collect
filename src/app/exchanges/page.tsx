@@ -13,7 +13,7 @@ import {
   type ExchangeTab,
 } from "@/lib/exchanges";
 import { formatDate } from "@/lib/format";
-import PartnerCard from "@/components/exchanges/PartnerCard";
+import PartnersView from "@/components/exchanges/PartnersView";
 import ExchangeCardView from "@/components/exchanges/ExchangeCardView";
 
 export const metadata: Metadata = {
@@ -114,22 +114,12 @@ export default async function ExchangesPage({
                   </div>
                 </div>
               ) : (
-                <>
-                  <div className="meta-line mb-2">
-                    Пользователи, которые ищут предметы коллекции «
-                    {selected.title}»:
-                  </div>
-                  <div className="partner-scroller">
-                    {partners.map((p) => (
-                      <PartnerCard
-                        key={p.user.id}
-                        partner={p}
-                        collectionId={selected.id}
-                        canPropose={!!user.contactEnc}
-                      />
-                    ))}
-                  </div>
-                </>
+                <PartnersView
+                  partners={partners}
+                  collectionId={selected.id}
+                  collectionTitle={selected.title}
+                  canPropose={!!user.contactEnc}
+                />
               ))}
           </>
         )}

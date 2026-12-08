@@ -1,7 +1,6 @@
-import Link from "next/link";
 import type { ExchangePartner } from "@/lib/exchanges";
 import ExchangeItems from "@/components/exchanges/ExchangeItems";
-import ProposeButton from "@/components/exchanges/ProposeButton";
+import PartnerAction from "@/components/exchanges/PartnerAction";
 
 export default function PartnerCard({
   partner,
@@ -12,8 +11,7 @@ export default function PartnerCard({
   collectionId: string;
   canPropose: boolean;
 }) {
-  const { user, wants, trades, exchangeState, exchangeDirection } = partner;
-  const exchangeTabHref = `/exchanges?tab=${exchangeDirection ?? "incoming"}`;
+  const { user, wants, trades } = partner;
 
   return (
     <div className="card admin-card partner-card">
@@ -46,40 +44,11 @@ export default function PartnerCard({
           emptyText="Пока ничего не меняет"
         />
         <div className="mt-auto pt-1">
-          {exchangeState === "none" &&
-            (canPropose ? (
-              <ProposeButton collectionId={collectionId} toUserId={user.id} />
-            ) : (
-              <Link
-                href="/profile"
-                className="btn btn-sm btn-outline-secondary w-100"
-              >
-                Заполните контакт для обмена
-              </Link>
-            ))}
-          {exchangeState === "outgoing" && (
-            <span className="badge exchange-state-badge w-100">
-              <i className="bi bi-hourglass-split me-1" />
-              Предложение отправлено
-            </span>
-          )}
-          {exchangeState === "incoming" && (
-            <Link
-              href={exchangeTabHref}
-              className="btn btn-sm btn-outline-dark w-100"
-            >
-              У вас входящее предложение
-            </Link>
-          )}
-          {exchangeState === "active" && (
-            <Link
-              href={exchangeTabHref}
-              className="btn btn-sm btn-outline-success w-100"
-            >
-              <i className="bi bi-check-circle me-1" />
-              Обмен активен
-            </Link>
-          )}
+          <PartnerAction
+            partner={partner}
+            collectionId={collectionId}
+            canPropose={canPropose}
+          />
         </div>
       </div>
     </div>

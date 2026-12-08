@@ -7,6 +7,7 @@ import {
   formatDateRange,
   isStatusId,
   itemsWord,
+  peopleWord,
 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
@@ -67,6 +68,12 @@ export default async function CollectionPage({
     : { status: null, marks: {} };
 
   const rating = await getRatingSummary(collection.id, await getVoterId());
+  const collectingCount = await prisma.userCollection.count({
+    where: {
+      collectionId: collection.id,
+      status: { in: ["collecting", "completed"] },
+    },
+  });
 
   const chainMeta = isChainId(collection.chain)
     ? CHAINS[collection.chain]
@@ -162,10 +169,18 @@ export default async function CollectionPage({
               <i className="bi bi-calendar3" />
               {formatDateRange(collection.startDate, collection.endDate)}
             </div>
-            <div className="meta-line mb-3">
+            <div
+              className={`meta-line ${collectingCount > 0 ? "mb-1" : "mb-3"}`}
+            >
               <i className="bi bi-collection" />
               {items.length} {itemsWord(items.length)} в коллекции
             </div>
+            {collectingCount > 0 && (
+              <div className="meta-line mb-3">
+                <i className="bi bi-people" />
+                Собирают {collectingCount} {peopleWord(collectingCount)}
+              </div>
+            )}
             <p className="mb-3">{collection.description}</p>
             {collection.sourceUrl && (
               <a

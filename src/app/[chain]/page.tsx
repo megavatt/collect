@@ -5,7 +5,7 @@ import { CHAINS, CHAIN_IDS, chainBySlug, chainPath } from "@/lib/chains";
 import { isStatusId, statusWeight } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
-import { getProgressMap } from "@/lib/collect";
+import { getCollectingCounts, getProgressMap } from "@/lib/collect";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import Filters from "@/components/Filters";
 import CollectionCard from "@/components/CollectionCard";
@@ -46,10 +46,13 @@ export default async function ChainPage({
   const where: { chain: string; status?: string } = { chain: id };
   if (isStatusId(status)) where.status = status;
 
-  const collections = await prisma.collection.findMany({
-    where,
-    include: { _count: { select: { items: true } } },
-  });
+  const [collections, collectingCounts] = await Promise.all([
+    prisma.collection.findMany({
+      where,
+      include: { _count: { select: { items: true } } },
+    }),
+    getCollectingCounts(),
+  ]);
 
   const qLower = q.trim().toLowerCase();
   const visible = collections
@@ -171,6 +174,7 @@ export default async function ChainPage({
                   startDate={c.startDate.toISOString()}
                   endDate={c.endDate ? c.endDate.toISOString() : null}
                   itemCount={c._count.items}
+                  collectingCount={collectingCounts[c.id] ?? 0}
                   loggedIn={!!user}
                   initialProgress={progress[c.id] ?? null}
                 />
