@@ -56,6 +56,8 @@ model User {
   itemMarks        UserItem[]
   exchangesFrom    Exchange[]       @relation("ExchangeFrom")
   exchangesTo      Exchange[]       @relation("ExchangeTo")
+  reviewsWritten   Review[]         @relation("ReviewAuthor")
+  reviewsReceived  Review[]         @relation("ReviewTarget")
   notifications    Notification[]
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
@@ -106,22 +108,47 @@ model Rating {
 }
 
 // Предложение обмена по коллекции: pending | accepted | declined.
-// Контакт участников открыт 3 дня после acceptedAt, дальше обмен уходит в архив
+// Контакт участников открыт 3 дня после acceptedAt, дальше обмен уходит в архив.
+// Когда оба участника нажали «Обмен состоялся» (fromConfirmedAt + toConfirmedAt),
+// ставится completedAt: обмен сразу уходит в архив и открывает отзывы
 model Exchange {
-  id           String     @id @default(cuid())
-  collectionId String
-  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  fromUserId   String
-  fromUser     User       @relation("ExchangeFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
-  toUserId     String
-  toUser       User       @relation("ExchangeTo", fields: [toUserId], references: [id], onDelete: Cascade)
-  status       String     @default("pending")
-  acceptedAt   DateTime?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  id              String     @id @default(cuid())
+  collectionId    String
+  collection      Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  fromUserId      String
+  fromUser        User       @relation("ExchangeFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUserId        String
+  toUser          User       @relation("ExchangeTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  status          String     @default("pending")
+  acceptedAt      DateTime?
+  fromConfirmedAt DateTime?
+  toConfirmedAt   DateTime?
+  completedAt     DateTime?
+  reviews         Review[]
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 
   @@index([toUserId, status])
   @@index([fromUserId, status])
+}
+
+// Отзыв участника обмена: 1 — положительный, 0 — нейтральный, -1 — негативный.
+// Один отзыв на обмен от участника, можно редактировать; текст необязательный
+model Review {
+  id         String   @id @default(cuid())
+  exchangeId String
+  exchange   Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User     @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  targetId   String
+  target     User     @relation("ReviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  value      Int
+  text       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([exchangeId, authorId])
+  @@index([targetId, createdAt])
 }
 
 // История последних 10 уведомлений пользователя (обмены)

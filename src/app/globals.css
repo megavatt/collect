@@ -1028,6 +1028,144 @@ a.chain-badge:hover {
   color: var(--ink-soft);
 }
 
+/* Фильтры подбора обмена */
+.exchange-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.exchange-filter-city {
+  width: auto;
+  max-width: 220px;
+  font-size: 0.85rem;
+}
+
+.exchange-filter-delivery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.exchange-filter-chip {
+  border: 1px solid #e0d8cc;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.exchange-filter-chip:hover {
+  border-color: #cfc4b4;
+  color: var(--ink);
+}
+
+.exchange-filter-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.exchange-filter-reset {
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.exchange-table-delivery {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  max-width: 180px;
+}
+
+.exchange-confirm-action {
+  max-width: 260px;
+}
+
+.exchange-archive-action {
+  display: flex;
+}
+
+/* Рейтинг пользователя и отзывы */
+.user-rating {
+  border: none;
+  background: #f0ece6;
+  border-radius: 8px;
+  padding: 0.1em 0.5em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.user-rating:hover {
+  background: #e5ddd2;
+}
+
+.user-rating-plus {
+  color: #1e7e34;
+}
+
+.user-rating-neutral {
+  color: #7a6f64;
+}
+
+.user-rating-minus {
+  color: #c0392b;
+}
+
+.user-rating-sep {
+  color: #b5aa9d;
+  margin: 0 0.15em;
+}
+
+.user-rating-modal {
+  max-width: 520px;
+}
+
+.user-review-list {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.user-review-icon {
+  font-size: 1rem;
+}
+
+.user-review-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.exchange-review-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.exchange-review-option {
+  border: 1px solid #e0d8cc;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.exchange-review-option:hover {
+  border-color: #cfc4b4;
+  color: var(--ink);
+}
+
+.exchange-review-option.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 /* Колокольчик уведомлений */
 .notification-bell {
   position: relative;

@@ -15,6 +15,9 @@ import {
 import { formatDate } from "@/lib/format";
 import PartnersView from "@/components/exchanges/PartnersView";
 import ExchangeCardView from "@/components/exchanges/ExchangeCardView";
+import UserRatingBadge from "@/components/exchanges/UserRatingBadge";
+import ConfirmExchangeButton from "@/components/exchanges/ConfirmExchangeButton";
+import ReviewButton from "@/components/exchanges/ReviewButton";
 
 export const metadata: Metadata = {
   title: "Обмены — Собирушка",
@@ -115,6 +118,7 @@ export default async function ExchangesPage({
                 </div>
               ) : (
                 <PartnersView
+                  key={selected.id}
                   partners={partners}
                   collectionId={selected.id}
                   collectionTitle={selected.title}
@@ -158,7 +162,8 @@ export default async function ExchangesPage({
         <div className="card admin-card">
           <div className="card-body text-secondary">
             Архив пуст. Сюда попадают принятые обмены, у которых истёк
-            трёхдневный срок показа контакта.
+            трёхдневный срок показа контакта, и обмены, которые оба участника
+            подтвердили кнопкой «Обмен состоялся».
           </div>
         </div>
       ) : (
@@ -180,17 +185,49 @@ export default async function ExchangesPage({
                     >
                       {a.collection.title}
                     </Link>
-                    <span className="badge exchange-archived-badge">
-                      <i className="bi bi-archive me-1" />В архиве
-                    </span>
+                    {a.completed ? (
+                      <span className="badge exchange-accepted-badge">
+                        <i className="bi bi-check2-circle me-1" />
+                        Состоялся
+                      </span>
+                    ) : (
+                      <span className="badge exchange-archived-badge">
+                        <i className="bi bi-archive me-1" />В архиве
+                      </span>
+                    )}
                   </div>
-                  <div className="meta-line mt-1">
-                    Обмен с {a.counterpart.nickname}
-                    {a.counterpart.city ? ` (${a.counterpart.city})` : ""} ·
-                    принят {formatDate(a.acceptedAt)}
+                  <div className="meta-line mt-1 d-flex align-items-center gap-2 flex-wrap">
+                    <span>
+                      Обмен с {a.counterpart.nickname}
+                      {a.counterpart.city ? ` (${a.counterpart.city})` : ""} ·
+                      принят {formatDate(a.acceptedAt)}
+                    </span>
+                    <UserRatingBadge
+                      userId={a.counterpart.id}
+                      nickname={a.counterpart.nickname}
+                      rating={a.counterpart.rating}
+                    />
                   </div>
                   <div className="meta-line">
-                    Контакт скрыт по истечении 3 дней
+                    {a.completed
+                      ? "Обмен подтверждён обоими участниками"
+                      : "Контакт скрыт по истечении 3 дней"}
+                  </div>
+                  <div className="mt-2 exchange-archive-action">
+                    {a.completed ? (
+                      <ReviewButton
+                        exchangeId={a.id}
+                        existing={a.myReview}
+                        compact
+                      />
+                    ) : a.myConfirmed ? (
+                      <span className="badge exchange-state-badge">
+                        <i className="bi bi-hourglass-split me-1" />
+                        Ждём подтверждения партнёра
+                      </span>
+                    ) : (
+                      <ConfirmExchangeButton exchangeId={a.id} compact />
+                    )}
                   </div>
                 </div>
               </li>

@@ -16,6 +16,9 @@ interface NotificationItem {
 function kindIcon(kind: string): string {
   if (kind === "exchange_accepted") return "bi-check-circle text-success";
   if (kind === "exchange_declined") return "bi-x-circle text-danger";
+  if (kind === "exchange_confirmed") return "bi-check2-circle text-success";
+  if (kind === "exchange_completed") return "bi-check2-all text-success";
+  if (kind === "review_new") return "bi-chat-square-text";
   return "bi-arrow-left-right";
 }
 

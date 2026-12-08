@@ -3,6 +3,8 @@ import type { ExchangeCard } from "@/lib/exchanges";
 import { formatDate } from "@/lib/format";
 import ExchangeItems from "@/components/exchanges/ExchangeItems";
 import RespondButtons from "@/components/exchanges/RespondButtons";
+import UserRatingBadge from "@/components/exchanges/UserRatingBadge";
+import ConfirmExchangeButton from "@/components/exchanges/ConfirmExchangeButton";
 
 export default function ExchangeCardView({
   card,
@@ -51,7 +53,14 @@ export default function ExchangeCardView({
             <i className="bi bi-person-circle partner-avatar-placeholder" />
           )}
           <div className="min-w-0">
-            <div className="partner-nickname">{counterpart.nickname}</div>
+            <div className="d-flex align-items-center gap-2">
+              <span className="partner-nickname">{counterpart.nickname}</span>
+              <UserRatingBadge
+                userId={counterpart.id}
+                nickname={counterpart.nickname}
+                rating={counterpart.rating}
+              />
+            </div>
             {counterpart.city && (
               <div className="meta-line">
                 <i className="bi bi-geo-alt" />
@@ -97,6 +106,19 @@ export default function ExchangeCardView({
         {direction === "incoming" && card.status === "pending" && (
           <RespondButtons exchangeId={card.id} />
         )}
+        {card.status === "accepted" &&
+          (card.myConfirmed ? (
+            <div className="mt-2">
+              <span className="badge exchange-state-badge">
+                <i className="bi bi-hourglass-split me-1" />
+                Вы подтвердили — ждём подтверждения партнёра
+              </span>
+            </div>
+          ) : (
+            <div className="mt-2 exchange-confirm-action">
+              <ConfirmExchangeButton exchangeId={card.id} />
+            </div>
+          ))}
       </div>
     </div>
   );

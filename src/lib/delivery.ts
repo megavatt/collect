@@ -20,8 +20,13 @@ export function parseDeliveryServices(value: string | null): string[] {
   return value.split(",").filter(isDeliveryServiceId);
 }
 
-export function deliveryLabels(value: string | null): string {
-  return parseDeliveryServices(value)
-    .map((id) => DELIVERY_SERVICES[id as DeliveryServiceId])
+export function deliveryServiceLabels(ids: string[]): string {
+  return ids
+    .filter(isDeliveryServiceId)
+    .map((id) => DELIVERY_SERVICES[id])
     .join(", ");
+}
+
+export function deliveryLabels(value: string | null): string {
+  return deliveryServiceLabels(parseDeliveryServices(value));
 }

@@ -1,6 +1,8 @@
 import type { ExchangePartner } from "@/lib/exchanges";
+import { deliveryServiceLabels } from "@/lib/delivery";
 import ExchangeItems from "@/components/exchanges/ExchangeItems";
 import PartnerAction from "@/components/exchanges/PartnerAction";
+import UserRatingBadge from "@/components/exchanges/UserRatingBadge";
 
 export default function PartnerCard({
   partner,
@@ -24,12 +26,24 @@ export default function PartnerCard({
             <i className="bi bi-person-circle partner-avatar-placeholder" />
           )}
           <div className="min-w-0">
-            <div className="partner-nickname">{user.nickname}</div>
+            <div className="d-flex align-items-center gap-2">
+              <span className="partner-nickname">{user.nickname}</span>
+              <UserRatingBadge
+                userId={user.id}
+                nickname={user.nickname}
+                rating={user.rating}
+              />
+            </div>
             <div className="meta-line">
               <i className="bi bi-geo-alt" />
               {user.city}
             </div>
           </div>
+        </div>
+        <div className="meta-line">
+          <i className="bi bi-truck me-1" />
+          Меняется через:{" "}
+          {deliveryServiceLabels(user.deliveryServices) || "Не указано"}
         </div>
         <ExchangeItems
           label="Ищет"

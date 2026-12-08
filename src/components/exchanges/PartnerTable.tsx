@@ -1,5 +1,7 @@
 import type { ExchangeItemInfo, ExchangePartner } from "@/lib/exchanges";
+import { deliveryServiceLabels } from "@/lib/delivery";
 import PartnerAction from "@/components/exchanges/PartnerAction";
+import UserRatingBadge from "@/components/exchanges/UserRatingBadge";
 
 function ItemChips({ items }: { items: ExchangeItemInfo[] }) {
   if (items.length === 0) {
@@ -36,6 +38,7 @@ export default function PartnerTable({
             <tr>
               <th>Пользователь</th>
               <th>Город</th>
+              <th>Меняется через</th>
               <th>Ищет</th>
               <th>Меняет</th>
               <th>
@@ -59,9 +62,19 @@ export default function PartnerTable({
                       <i className="bi bi-person-circle partner-avatar-placeholder exchange-table-avatar-placeholder" />
                     )}
                     <span className="partner-nickname">{p.user.nickname}</span>
+                    <UserRatingBadge
+                      userId={p.user.id}
+                      nickname={p.user.nickname}
+                      rating={p.user.rating}
+                    />
                   </div>
                 </td>
                 <td className="exchange-table-city">{p.user.city}</td>
+                <td className="exchange-table-delivery">
+                  {deliveryServiceLabels(p.user.deliveryServices) || (
+                    <span className="text-secondary">Не указано</span>
+                  )}
+                </td>
                 <td>
                   <ItemChips items={p.wants} />
                 </td>

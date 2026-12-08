@@ -1,8 +1,15 @@
 import { prisma } from "@/lib/prisma";
 import { decryptContact } from "@/lib/crypto";
 import { isTrackStatus, type TrackStatus } from "@/lib/marks";
+import { parseDeliveryServices } from "@/lib/delivery";
+import {
+  getRatingCounts,
+  emptyRating,
+  type UserRatingCounts,
+} from "@/lib/reviews";
 
-// Контакт участников принятого обмена открыт 3 дня, потом обмен уходит в архив
+// Контакт участников принятого обмена открыт 3 дня, потом обмен уходит в архив.
+// Если оба участника подтвердили «Обмен состоялся» (completedAt) — архив сразу
 export const CONTACT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
 export type ExchangeTab = "find" | "incoming" | "outgoing" | "archive";
@@ -34,6 +41,8 @@ export interface ExchangePersonInfo {
   nickname: string;
   city: string;
   avatar: string | null;
+  deliveryServices: string[];
+  rating: UserRatingCounts;
 }
 
 export type PartnerExchangeState = "none" | "outgoing" | "incoming" | "active";
@@ -57,6 +66,8 @@ export interface ExchangeCard {
   contactUntil: Date | null;
   createdAt: Date;
   acceptedAt: Date | null;
+  myConfirmed: boolean;
+  partnerConfirmed: boolean;
 }
 
 export interface ArchivedExchange {
@@ -65,6 +76,10 @@ export interface ArchivedExchange {
   collection: ExchangeCollectionInfo;
   counterpart: ExchangePersonInfo;
   acceptedAt: Date;
+  completed: boolean;
+  myConfirmed: boolean;
+  partnerConfirmed: boolean;
+  myReview: { value: number; text: string | null } | null;
 }
 
 export function contactDeadline(acceptedAt: Date): Date {
@@ -89,7 +104,30 @@ const PERSON_SELECT = {
   nickname: true,
   city: true,
   avatar: true,
+  deliveryServices: true,
 } as const;
+
+type PersonRow = {
+  id: string;
+  nickname: string | null;
+  city: string | null;
+  avatar: string | null;
+  deliveryServices: string | null;
+};
+
+function personInfo(
+  u: PersonRow,
+  ratings: Map<string, UserRatingCounts>
+): ExchangePersonInfo {
+  return {
+    id: u.id,
+    nickname: u.nickname ?? "Пользователь",
+    city: u.city ?? "",
+    avatar: u.avatar,
+    deliveryServices: parseDeliveryServices(u.deliveryServices),
+    rating: ratings.get(u.id) ?? emptyRating(),
+  };
+}
 
 // Коллекции пользователя со статусом «Собираю»/«Собрал» — выбор для обмена
 export async function getExchangeCollections(
@@ -140,28 +178,20 @@ export async function getPartners(
 
   const byUser = new Map<
     string,
-    { user: ExchangePersonInfo; wants: ExchangeItemInfo[] }
+    { user: PersonRow; wants: ExchangeItemInfo[] }
   >();
   for (const m of wantMarks) {
     if (!m.user.nickname || !m.user.city) continue;
     let entry = byUser.get(m.userId);
     if (!entry) {
-      entry = {
-        user: {
-          id: m.user.id,
-          nickname: m.user.nickname,
-          city: m.user.city,
-          avatar: m.user.avatar,
-        },
-        wants: [],
-      };
+      entry = { user: m.user, wants: [] };
       byUser.set(m.userId, entry);
     }
     entry.wants.push(itemInfo(m));
   }
   const partnerIds = [...byUser.keys()];
 
-  const [tradeMarks, exchanges] = await Promise.all([
+  const [tradeMarks, exchanges, ratings] = await Promise.all([
     prisma.userItem.findMany({
       where: {
         status: "trade",
@@ -187,8 +217,10 @@ export async function getPartners(
         toUserId: true,
         status: true,
         acceptedAt: true,
+        completedAt: true,
       },
     }),
+    getRatingCounts(partnerIds),
   ]);
 
   const tradesByUser = new Map<string, ExchangeItemInfo[]>();
@@ -210,7 +242,7 @@ export async function getPartners(
         state: direction === "outgoing" ? "outgoing" : "incoming",
         direction,
       });
-    } else if (isContactWindowOpen(e.acceptedAt)) {
+    } else if (!e.completedAt && isContactWindowOpen(e.acceptedAt)) {
       stateByUser.set(otherId, { state: "active", direction });
     }
   }
@@ -219,7 +251,7 @@ export async function getPartners(
   for (const [id, entry] of byUser) {
     const state = stateByUser.get(id);
     partners.push({
-      user: entry.user,
+      user: personInfo(entry.user, ratings),
       wants: entry.wants,
       trades: tradesByUser.get(id) ?? [],
       exchangeState: state?.state ?? "none",
@@ -302,14 +334,22 @@ export async function getExchangeCards(
   });
 
   const visible = exchanges.filter(
-    (e) => e.status === "pending" || isContactWindowOpen(e.acceptedAt)
+    (e) =>
+      e.status === "pending" ||
+      (!e.completedAt && isContactWindowOpen(e.acceptedAt))
   );
-  const marks = await getCounterpartMarks(
-    visible.map((e) => ({
-      userId: direction === "incoming" ? e.fromUserId : e.toUserId,
-      collectionId: e.collectionId,
-    }))
+  const counterpartIds = visible.map((e) =>
+    direction === "incoming" ? e.fromUserId : e.toUserId
   );
+  const [marks, ratings] = await Promise.all([
+    getCounterpartMarks(
+      visible.map((e) => ({
+        userId: direction === "incoming" ? e.fromUserId : e.toUserId,
+        collectionId: e.collectionId,
+      }))
+    ),
+    getRatingCounts(counterpartIds),
+  ]);
 
   const cards: ExchangeCard[] = visible.map((e) => {
     const counterpart = direction === "incoming" ? e.fromUser : e.toUser;
@@ -321,12 +361,7 @@ export async function getExchangeCards(
       id: e.id,
       status: accepted ? "accepted" : "pending",
       collection: e.collection,
-      counterpart: {
-        id: counterpart.id,
-        nickname: counterpart.nickname ?? "Пользователь",
-        city: counterpart.city ?? "",
-        avatar: counterpart.avatar,
-      },
+      counterpart: personInfo(counterpart, ratings),
       wants: m?.wants ?? [],
       trades: m?.trades ?? [],
       contact:
@@ -337,6 +372,10 @@ export async function getExchangeCards(
         open && e.acceptedAt ? contactDeadline(e.acceptedAt) : null,
       createdAt: e.createdAt,
       acceptedAt: e.acceptedAt,
+      myConfirmed:
+        direction === "incoming" ? !!e.toConfirmedAt : !!e.fromConfirmedAt,
+      partnerConfirmed:
+        direction === "incoming" ? !!e.fromConfirmedAt : !!e.toConfirmedAt,
     };
   });
   cards.sort(
@@ -354,8 +393,15 @@ export async function getArchivedExchanges(
   const exchanges = await prisma.exchange.findMany({
     where: {
       status: "accepted",
-      acceptedAt: { lt: cutoff },
       OR: [{ fromUserId: userId }, { toUserId: userId }],
+      AND: [
+        {
+          OR: [
+            { completedAt: { not: null } },
+            { acceptedAt: { lt: cutoff } },
+          ],
+        },
+      ],
     },
     include: {
       collection: { select: COLLECTION_SELECT },
@@ -364,20 +410,34 @@ export async function getArchivedExchanges(
     },
     orderBy: { acceptedAt: "desc" },
   });
+  const [ratings, myReviews] = await Promise.all([
+    getRatingCounts(
+      exchanges.map((e) =>
+        e.fromUserId === userId ? e.toUserId : e.fromUserId
+      )
+    ),
+    prisma.review.findMany({
+      where: { exchangeId: { in: exchanges.map((e) => e.id) }, authorId: userId },
+      select: { exchangeId: true, value: true, text: true },
+    }),
+  ]);
+  const reviewByExchange = new Map(myReviews.map((r) => [r.exchangeId, r]));
   return exchanges.map((e) => {
     const direction = e.fromUserId === userId ? "outgoing" : "incoming";
     const counterpart = direction === "outgoing" ? e.toUser : e.fromUser;
+    const review = reviewByExchange.get(e.id);
     return {
       id: e.id,
       direction,
       collection: e.collection,
-      counterpart: {
-        id: counterpart.id,
-        nickname: counterpart.nickname ?? "Пользователь",
-        city: counterpart.city ?? "",
-        avatar: counterpart.avatar,
-      },
+      counterpart: personInfo(counterpart, ratings),
       acceptedAt: e.acceptedAt as Date,
+      completed: !!e.completedAt,
+      myConfirmed:
+        direction === "outgoing" ? !!e.fromConfirmedAt : !!e.toConfirmedAt,
+      partnerConfirmed:
+        direction === "outgoing" ? !!e.toConfirmedAt : !!e.fromConfirmedAt,
+      myReview: review ? { value: review.value, text: review.text } : null,
     };
   });
 }
@@ -409,11 +469,14 @@ export async function findOpenExchangeBetween(
       toUserId: true,
       status: true,
       acceptedAt: true,
+      completedAt: true,
     },
   });
   return (
     exchanges.find(
-      (e) => e.status === "pending" || isContactWindowOpen(e.acceptedAt)
+      (e) =>
+        e.status === "pending" ||
+        (!e.completedAt && isContactWindowOpen(e.acceptedAt))
     ) ?? null
   );
 }
@@ -421,7 +484,10 @@ export async function findOpenExchangeBetween(
 export type NotificationKind =
   | "exchange_new"
   | "exchange_accepted"
-  | "exchange_declined";
+  | "exchange_declined"
+  | "exchange_confirmed"
+  | "exchange_completed"
+  | "review_new";
 
 export async function createNotification(
   userId: string,
