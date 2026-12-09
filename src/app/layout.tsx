@@ -6,6 +6,7 @@ import VkIcon from "@/components/VkIcon";
 import MarksSync from "@/components/collect/MarksSync";
 import NotificationBell from "@/components/exchanges/NotificationBell";
 import YandexMetrica from "@/components/YandexMetrica";
+import TopMailRu from "@/components/TopMailRu";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
@@ -28,12 +29,18 @@ export default async function RootLayout({
     <html lang="ru">
       <body>
         <YandexMetrica />
+        <TopMailRu />
         <noscript>
           <div>
             <img
               src="https://mc.yandex.ru/watch/114958706"
               style={{ position: "absolute", left: "-9999px" }}
               alt=""
+            />
+            <img
+              src="https://top-fwz1.mail.ru/counter?id=3827218;js=na"
+              style={{ position: "absolute", left: "-9999px" }}
+              alt="Top.Mail.Ru"
             />
           </div>
         </noscript>
