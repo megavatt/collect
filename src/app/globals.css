@@ -410,6 +410,48 @@ a.chain-badge:hover {
   background: #eee5d8;
 }
 
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.5rem;
+}
+
+.admin-stat {
+  border: 1px solid #ece5da;
+  border-radius: 12px;
+  background: #fdfbf7;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.admin-stat.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.admin-stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.admin-stat-label {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.admin-exchange-search {
+  max-width: 280px;
+}
+
+.admin-exchange-details {
+  background: #fdfbf7;
+}
+
+.admin-review-empty {
+  opacity: 0.3;
+}
+
 .form-label {
   font-weight: 600;
   font-size: 0.9rem;
