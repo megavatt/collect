@@ -10,6 +10,7 @@ export interface ItemView {
   description: string;
   image: string;
   isSecret: boolean;
+  isRare: boolean;
 }
 
 interface Props {
@@ -80,6 +81,14 @@ export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
                   <img src={it.image} alt={altFor(it)} loading="lazy" />
                   {it.isSecret && (
                     <span className="badge secret-badge">Секретная</span>
+                  )}
+                  {it.isRare && (
+                    <span
+                      className="badge rare-badge"
+                      title="Этот предмет ищут многие, а есть у немногих"
+                    >
+                      Редкий
+                    </span>
                   )}
                 </div>
                 <div className="card-body">

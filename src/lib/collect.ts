@@ -83,6 +83,47 @@ export async function getCollectingCounts(): Promise<Record<string, number>> {
   return counts;
 }
 
+// Редкость предмета: индекс спроса/предложения = ищут / (есть + меняю + 1).
+// Минимум участников отсекает малые выборки («1 из 3»), минимум ищущих —
+// единичные отметки; «+1» сглаживает деление на ноль.
+const RARITY_MIN_INDEX = 3;
+const RARITY_MIN_WANT = 5;
+const RARITY_MIN_USERS = 10;
+
+// Плашка «Редкий»: не больше одной на каждые 6 предметов (минимум одна),
+// среди прошедших пороги выбираются предметы с наибольшим индексом
+export async function getRareItemIds(
+  collectionId: string,
+  itemCount: number
+): Promise<string[]> {
+  const marks = await prisma.userItem.findMany({
+    where: { item: { collectionId } },
+    select: { itemId: true, userId: true, status: true },
+  });
+  const users = new Set(marks.map((m) => m.userId));
+  if (users.size < RARITY_MIN_USERS) return [];
+
+  const stats = new Map<string, { want: number; supply: number }>();
+  for (const m of marks) {
+    const s = stats.get(m.itemId) ?? { want: 0, supply: 0 };
+    if (m.status === "want") s.want += 1;
+    else if (m.status === "have" || m.status === "trade") s.supply += 1;
+    stats.set(m.itemId, s);
+  }
+
+  const limit = Math.max(1, Math.floor(itemCount / 6));
+  return [...stats.entries()]
+    .map(([itemId, s]) => ({
+      itemId,
+      want: s.want,
+      index: s.want / (s.supply + 1),
+    }))
+    .filter((r) => r.want >= RARITY_MIN_WANT && r.index >= RARITY_MIN_INDEX)
+    .sort((a, b) => b.index - a.index || b.want - a.want)
+    .slice(0, limit)
+    .map((r) => r.itemId);
+}
+
 export interface MyCollectionEntry {
   slug: string;
   title: string;

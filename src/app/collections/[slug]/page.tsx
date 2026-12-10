@@ -11,7 +11,7 @@ import {
 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
-import { getCollectionCollectState } from "@/lib/collect";
+import { getCollectionCollectState, getRareItemIds } from "@/lib/collect";
 import { syncCollectionStatuses } from "@/lib/collection-status";
 import { getRatingSummary, getVoterId } from "@/lib/rating";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
@@ -76,6 +76,9 @@ export default async function CollectionPage({
       status: { in: ["collecting", "completed"] },
     },
   });
+  const rareIds = new Set(
+    await getRareItemIds(collection.id, collection.items.length)
+  );
 
   const chainMeta = isChainId(collection.chain)
     ? CHAINS[collection.chain]
@@ -90,6 +93,7 @@ export default async function CollectionPage({
     description: it.description,
     image: it.image,
     isSecret: it.isSecret,
+    isRare: rareIds.has(it.id),
   }));
 
   const chainLabel = chainMeta?.name ?? collection.chain;
