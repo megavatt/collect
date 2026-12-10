@@ -258,6 +258,10 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
               </option>
             ))}
           </select>
+          <div className="form-text">
+            Обновляется автоматически по датам: до начала — «Скоро», после
+            окончания — «Завершена». Выбранная вручную «Завершена» сохраняется.
+          </div>
         </div>
         <div className="col-md-2 col-6">
           <label className="form-label" htmlFor="cf-start">

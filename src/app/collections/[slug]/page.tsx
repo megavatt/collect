@@ -12,6 +12,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { getCollectionCollectState } from "@/lib/collect";
+import { syncCollectionStatuses } from "@/lib/collection-status";
 import { getRatingSummary, getVoterId } from "@/lib/rating";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 import ItemGrid, { ItemView } from "@/components/ItemGrid";
@@ -56,6 +57,7 @@ export default async function CollectionPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  await syncCollectionStatuses();
   const collection = await prisma.collection.findUnique({
     where: { slug },
     include: { items: { orderBy: { position: "asc" } } },

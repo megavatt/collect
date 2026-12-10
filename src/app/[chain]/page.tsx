@@ -6,6 +6,7 @@ import { isStatusId, statusWeight } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { getCollectingCounts, getProgressMap } from "@/lib/collect";
+import { syncCollectionStatuses } from "@/lib/collection-status";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import Filters from "@/components/Filters";
 import CollectionCard from "@/components/CollectionCard";
@@ -42,6 +43,8 @@ export default async function ChainPage({
   const sp = await searchParams;
   const status = typeof sp.status === "string" ? sp.status : "";
   const q = typeof sp.q === "string" ? sp.q : "";
+
+  await syncCollectionStatuses();
 
   const where: { chain: string; status?: string } = { chain: id };
   if (isStatusId(status)) where.status = status;

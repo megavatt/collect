@@ -2,9 +2,11 @@ import Link from "next/link";
 import { CHAINS, isChainId } from "@/lib/chains";
 import { STATUSES, formatDateRange, isStatusId } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { syncCollectionStatuses } from "@/lib/collection-status";
 import DeleteButton from "@/components/admin/DeleteButton";
 
 export default async function AdminPage() {
+  await syncCollectionStatuses();
   const collections = await prisma.collection.findMany({
     include: { _count: { select: { items: true } } },
     orderBy: { startDate: "desc" },

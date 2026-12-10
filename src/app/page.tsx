@@ -6,6 +6,7 @@ import { isStatusId, statusWeight } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { getCollectingCounts, getProgressMap } from "@/lib/collect";
+import { syncCollectionStatuses } from "@/lib/collection-status";
 import Filters from "@/components/Filters";
 import CollectionCard from "@/components/CollectionCard";
 
@@ -30,6 +31,8 @@ export default async function Home({
     const qs = params.toString();
     permanentRedirect(qs ? `${chainPath(chain)}?${qs}` : chainPath(chain));
   }
+
+  await syncCollectionStatuses();
 
   const where: { status?: string } = {};
   if (isStatusId(status)) where.status = status;

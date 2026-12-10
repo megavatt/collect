@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { syncCollectionStatuses } from "@/lib/collection-status";
 import CollectionForm from "@/components/admin/CollectionForm";
 
 export default async function EditCollectionPage({
@@ -8,6 +9,7 @@ export default async function EditCollectionPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  await syncCollectionStatuses();
   const collection = await prisma.collection.findUnique({
     where: { id },
     include: { items: { orderBy: { position: "asc" } } },
