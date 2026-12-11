@@ -39,6 +39,7 @@ yarn-error.log*
 /prisma/dev.db-journal
 /prisma/dev.db.bak*
 /uploads/
+/uploads.backup-*/
 
 # vercel
 .vercel

@@ -151,12 +151,15 @@ body {
 }
 
 .cover-wrap {
+  position: relative;
   aspect-ratio: 8 / 5;
   overflow: hidden;
   background: #eee5d8;
 }
 
 .cover-wrap img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -319,10 +322,13 @@ a.chain-badge:hover {
 .item-img-wrap {
   position: relative;
   aspect-ratio: 1;
+  overflow: hidden;
   background: #fffaf3;
 }
 
 .item-img-wrap img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -1527,6 +1533,12 @@ a.chain-badge:hover {
 
   .exchange-items-grid {
     grid-template-columns: 1fr;
+  }
+
+  .item-mark-row:not(.item-mark-row-large) .mark-btn {
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.35rem 0.2rem;
   }
 }
 

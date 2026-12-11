@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import sharp from "sharp";
 import { PrismaClient } from "@prisma/client";
 import { compressToWebp } from "../src/lib/image";
 
@@ -23,15 +24,32 @@ async function backupDb(): Promise<string> {
   return backup;
 }
 
+async function backupUploads(): Promise<string> {
+  const stamp = new Date()
+    .toISOString()
+    .slice(0, 16)
+    .replace(/[-:T]/g, "");
+  const backup = `${UPLOADS_DIR}.backup-${stamp}`;
+  await fs.cp(UPLOADS_DIR, backup, {
+    recursive: true,
+    force: false,
+    errorOnExist: true,
+  });
+  return backup;
+}
+
 async function main() {
   const backup = await backupDb();
   console.log(`Бэкап базы: ${backup}`);
+  const uploadsBackup = await backupUploads();
+  console.log(`Бэкап загрузок: ${uploadsBackup}`);
 
   const files = (await fs.readdir(UPLOADS_DIR)).filter((f) =>
     RASTER_EXT.has(path.extname(f).toLowerCase())
   );
 
   let converted = 0;
+  let trimmedCount = 0;
   let skipped = 0;
   let failed = 0;
   let bytesBefore = 0;
@@ -47,18 +65,27 @@ async function main() {
     }
 
     let compressed: Buffer;
+    let trimmed = false;
     try {
+      const before = await sharp(original).metadata();
       compressed = await compressToWebp(original);
+      const after = await sharp(compressed).metadata();
+      trimmed =
+        (after.width ?? 0) < (before.width ?? 0) ||
+        (after.height ?? 0) < (before.height ?? 0);
     } catch {
       console.log(`ОШИБКА обработки: ${file}`);
       failed++;
       continue;
     }
 
-    if (compressed.length >= original.length) {
+    const alreadyWebp = path.extname(file).toLowerCase() === ".webp";
+    // уже webp без обрезки полей не перекодируем повторно — теряется качество
+    if (!trimmed && (alreadyWebp || compressed.length >= original.length)) {
       skipped++;
       continue;
     }
+    if (trimmed) trimmedCount++;
 
     const newName = `${path.basename(file, path.extname(file))}.webp`;
     const target = path.join(UPLOADS_DIR, newName);
@@ -66,7 +93,7 @@ async function main() {
     if (newName === file) {
       await fs.writeFile(target, compressed);
       console.log(
-        `${file}: ${kb(original.length)} -> ${kb(compressed.length)} КБ (формат уже webp)`
+        `${file}: ${kb(original.length)} -> ${kb(compressed.length)} КБ (срезаны пустые поля)`
       );
     } else {
       const targetExists = await fs
@@ -103,7 +130,7 @@ async function main() {
   }
 
   console.log(
-    `\nИтог: сжато ${converted}, пропущено ${skipped}, ошибок ${failed}. ` +
+    `\nИтог: обработано ${converted} (со срезкой полей: ${trimmedCount}), пропущено ${skipped}, ошибок ${failed}. ` +
       `Размер: ${kb(bytesBefore)} -> ${kb(bytesAfter)} КБ ` +
       `(-${kb(bytesBefore - bytesAfter)} КБ)`
   );
