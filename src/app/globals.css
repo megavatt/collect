@@ -153,22 +153,15 @@ body {
 .cover-wrap {
   position: relative;
   flex: none;
-  /* padding-top вместо aspect-ratio: в Safari flex-элемент с aspect-ratio
-     и абсолютным содержимым схлопывается в ноль */
-  height: 0;
-  padding-top: 62.5%; /* 8:5 */
   overflow: hidden;
   background: #eee5d8;
 }
 
 .cover-wrap img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
   display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  object-fit: contain;
 }
 
 .chain-badge {
@@ -327,22 +320,15 @@ a.chain-badge:hover {
 .item-img-wrap {
   position: relative;
   flex: none;
-  /* padding-top вместо aspect-ratio: в Safari flex-элемент с aspect-ratio
-     и абсолютным содержимым схлопывается в ноль */
-  height: 0;
-  padding-top: 100%; /* квадрат */
   overflow: hidden;
   background: #fffaf3;
 }
 
 .item-img-wrap img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
   display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 
 .secret-badge {
