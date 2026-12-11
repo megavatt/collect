@@ -170,8 +170,6 @@ body {
 .cover-wrap img {
   display: block;
   width: 100%;
-  /* height:auto обязателен: атрибут height иначе фиксирует высоту в px и ломает aspect-ratio */
-  height: auto;
   aspect-ratio: 8 / 5;
   object-fit: contain;
 }
@@ -268,7 +266,6 @@ a.chain-badge:hover {
 
 .collection-cover {
   width: 100%;
-  height: auto;
   aspect-ratio: 8 / 5;
   object-fit: contain;
   background: #eee5d8;
@@ -362,7 +359,6 @@ a.chain-badge:hover {
 .item-img-wrap img {
   display: block;
   width: 100%;
-  height: auto;
   aspect-ratio: 1;
   object-fit: contain;
 }

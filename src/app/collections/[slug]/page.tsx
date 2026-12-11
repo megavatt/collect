@@ -17,7 +17,6 @@ import { syncCollectionStatuses } from "@/lib/collection-status";
 import { getRatingSummary, getVoterId } from "@/lib/rating";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 import { socialMeta } from "@/lib/og";
-import { COLLECTION_COVER_SIZES, srcSetFor } from "@/lib/image-variants";
 import ItemGrid, { ItemView } from "@/components/ItemGrid";
 import CollectionRating from "@/components/CollectionRating";
 import MarksProvider from "@/components/collect/MarksProvider";
@@ -209,8 +208,6 @@ export default async function CollectionPage({
             <img
               className="collection-cover"
               src={collection.coverImage}
-              srcSet={srcSetFor(collection.coverImage)}
-              sizes={COLLECTION_COVER_SIZES}
               alt={`Обложка коллекции «${collection.title}» — ${chainLabel}`}
             />
           </div>

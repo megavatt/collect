@@ -59,7 +59,7 @@ try {
     ok("/active: canonical + title + JSON-LD + OG");
   }
 
-  // 4. Страница коллекции: крошки, Event, OG, srcset, description
+  // 4. Страница коллекции: крошки, Event, OG, description; img без srcset (рендер как в 1c090e1)
   {
     const { res, body } = await get(`/collections/${collection.slug}`);
     assert.equal(res.status, 200);
@@ -68,10 +68,10 @@ try {
     assert.match(body, /"@type":"Event"/);
     assert.match(body, /"eventAttendanceMode":"https:\/\/schema\.org\/OfflineEventAttendanceMode"/);
     assert.match(body, /property="og:image"/);
-    assert.match(body, /-400\.webp 400w/);
+    assert.doesNotMatch(body, /srcSet=/);
     const desc = /name="description" content="([^"]*)"/.exec(body)?.[1];
     assert.ok(desc && desc.length <= 201, "description не длиннее 200 символов + …");
-    ok("коллекция: крошки + Event + OG + srcset + description");
+    ok("коллекция: крошки + Event + OG + description, img без srcset");
   }
 
   // 5. Sitemap: /active и картинки

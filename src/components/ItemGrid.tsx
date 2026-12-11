@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { ITEM_MARKS, ITEM_MARK_IDS } from "@/lib/marks";
-import { ITEM_SIZES, srcSetFor } from "@/lib/image-variants";
 import { useCollectionMarks } from "@/components/collect/MarksProvider";
 
 export interface ItemView {
@@ -79,13 +78,7 @@ export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
               >
                 <div className="item-img-wrap">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={it.image}
-                    srcSet={srcSetFor(it.image)}
-                    sizes={ITEM_SIZES}
-                    alt={altFor(it)}
-                    loading="lazy"
-                  />
+                  <img src={it.image} alt={altFor(it)} loading="lazy" />
                   {it.isSecret && (
                     <span className="badge secret-badge">Секретная</span>
                   )}
