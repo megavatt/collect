@@ -83,8 +83,6 @@ export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
                     src={it.image}
                     srcSet={srcSetFor(it.image)}
                     sizes={ITEM_SIZES}
-                    width={800}
-                    height={800}
                     alt={altFor(it)}
                     loading="lazy"
                   />

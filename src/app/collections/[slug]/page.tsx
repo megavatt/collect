@@ -211,8 +211,6 @@ export default async function CollectionPage({
               src={collection.coverImage}
               srcSet={srcSetFor(collection.coverImage)}
               sizes={COLLECTION_COVER_SIZES}
-              width={800}
-              height={500}
               alt={`Обложка коллекции «${collection.title}» — ${chainLabel}`}
             />
           </div>

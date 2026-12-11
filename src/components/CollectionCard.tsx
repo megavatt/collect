@@ -54,8 +54,6 @@ export default function CollectionCard({
           src={coverImage}
           srcSet={srcSetFor(coverImage)}
           sizes={COVER_SIZES}
-          width={800}
-          height={500}
           alt={`Обложка коллекции «${title}» — ${chainName(chain)}`}
           loading="lazy"
         />
