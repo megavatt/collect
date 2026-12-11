@@ -1,4 +1,5 @@
 import sharp, { type Sharp, type TrimOptions } from "sharp";
+import { VARIANT_WIDTHS } from "./image-variants";
 
 const MAX_DIMENSION = 1600;
 const QUALITY = 85;
@@ -60,4 +61,21 @@ export async function compressToWebp(
     // trim бросает ошибку на полностью однородном изображении — сжимаем без него
     return await encode(source);
   }
+}
+
+export async function generateVariants(
+  input: Buffer
+): Promise<{ width: number; buffer: Buffer }[]> {
+  const { width } = await sharp(input).metadata();
+  if (!width) return [];
+  const variants: { width: number; buffer: Buffer }[] = [];
+  for (const target of VARIANT_WIDTHS) {
+    if (width <= target) continue;
+    const buffer = await sharp(input)
+      .resize({ width: target })
+      .webp({ quality: QUALITY })
+      .toBuffer();
+    variants.push({ width: target, buffer });
+  }
+  return variants;
 }

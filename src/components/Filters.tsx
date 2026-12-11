@@ -46,7 +46,7 @@ export default function Filters({ chain, status, q }: Props) {
               name="q"
               defaultValue={q}
               className="form-control border-start-0"
-              placeholder="Поиск по названию или описанию…"
+              placeholder="Поиск по названию, описанию или предмету…"
               aria-label="Поиск коллекций"
             />
           </div>

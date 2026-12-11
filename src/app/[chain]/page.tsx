@@ -8,6 +8,7 @@ import { getSessionUser } from "@/lib/auth";
 import { getCollectingCounts, getProgressMap } from "@/lib/collect";
 import { syncCollectionStatuses } from "@/lib/collection-status";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { pickShareImage, socialMeta } from "@/lib/og";
 import Filters from "@/components/Filters";
 import CollectionCard from "@/components/CollectionCard";
 
@@ -22,10 +23,22 @@ export async function generateMetadata({
   const id = chainBySlug(slug);
   if (!id) return { title: "Страница не найдена" };
   const { seoName } = CHAINS[id];
+  const title = `${seoName}: игрушки и коллекции мерча — ${SITE_NAME}`;
+  const description = `Все коллекции игрушек и мерча ${seoName}: что идёт сейчас, скоро и завершено, предметы и даты акций. Каталог «${SITE_NAME}».`;
+  const collections = await prisma.collection.findMany({
+    where: { chain: id },
+    select: { coverImage: true, status: true, startDate: true },
+  });
   return {
-    title: `${seoName}: игрушки и коллекции мерча — ${SITE_NAME}`,
-    description: `Все коллекции игрушек и мерча ${seoName}: что идёт сейчас, скоро и завершено, предметы и даты акций. Каталог «${SITE_NAME}».`,
+    title,
+    description,
     alternates: { canonical: chainPath(id) },
+    ...socialMeta({
+      title,
+      description,
+      url: `${SITE_URL}${chainPath(id)}`,
+      image: pickShareImage(collections),
+    }),
   };
 }
 
@@ -52,7 +65,10 @@ export default async function ChainPage({
   const [collections, collectingCounts] = await Promise.all([
     prisma.collection.findMany({
       where,
-      include: { _count: { select: { items: true } } },
+      include: {
+        _count: { select: { items: true } },
+        items: { select: { name: true } },
+      },
     }),
     getCollectingCounts(),
   ]);
@@ -63,7 +79,8 @@ export default async function ChainPage({
       (c) =>
         !qLower ||
         c.title.toLowerCase().includes(qLower) ||
-        c.description.toLowerCase().includes(qLower)
+        c.description.toLowerCase().includes(qLower) ||
+        c.items.some((it) => it.name.toLowerCase().includes(qLower))
     )
     .sort(
       (a, b) =>

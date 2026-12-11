@@ -2,6 +2,10 @@ export const SITE_NAME = "Собирушка";
 export const SITE_URL = "https://sobirushka.ru";
 export const VK_GROUP_URL = "https://vk.ru/sobirushka_ru";
 
+export const SITE_TITLE = `${SITE_NAME} — коллекции мерча из фастфуда`;
+export const SITE_DESCRIPTION =
+  "Каталог коллекционных игрушек и мерча из Вкусно — и точка, ROSTIC'S, Бургер Кинг и Додо Пицца: текущие и завершённые коллекции, предметы, даты акций.";
+
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path;
   return `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`;

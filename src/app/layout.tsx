@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_NAME, SITE_URL, VK_GROUP_URL } from "@/lib/site";
+import {
+  SITE_NAME,
+  SITE_URL,
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  VK_GROUP_URL,
+} from "@/lib/site";
 import { getSessionUser } from "@/lib/auth";
 import VkIcon from "@/components/VkIcon";
 import MarksSync from "@/components/collect/MarksSync";
@@ -13,9 +19,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: `${SITE_NAME} — коллекции мерча из фастфуда`,
-  description:
-    "Каталог коллекционных игрушек и мерча из Вкусно — и точка, ROSTIC'S, Бургер Кинг и Додо Пицца: текущие и завершённые коллекции, предметы, даты акций.",
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   verification: {
     google: "kKhrViMxIkb_o3qki4bYKEzL8zHy2bQP-aiTVTPLNX8",
   },
@@ -54,6 +59,14 @@ export default async function RootLayout({
               name: SITE_NAME,
               url: SITE_URL,
               inLanguage: "ru",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: {
+                  "@type": "EntryPoint",
+                  urlTemplate: `${SITE_URL}/?q={search_term_string}`,
+                },
+                "query-input": "required name=search_term_string",
+              },
             }),
           }}
         />

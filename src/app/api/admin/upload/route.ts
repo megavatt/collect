@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { isAdmin } from "@/lib/auth";
-import { compressToWebp } from "@/lib/image";
+import { compressToWebp, generateVariants } from "@/lib/image";
 
 const MAX_SIZE = 15 * 1024 * 1024;
 
@@ -57,9 +57,15 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const name = `${Date.now()}-${randomUUID().slice(0, 8)}.webp`;
-    await fs.writeFile(path.join(dir, name), compressed);
-    return Response.json({ url: `/api/uploads/${name}` });
+    const stem = `${Date.now()}-${randomUUID().slice(0, 8)}`;
+    await fs.writeFile(path.join(dir, `${stem}.webp`), compressed);
+    for (const variant of await generateVariants(compressed)) {
+      await fs.writeFile(
+        path.join(dir, `${stem}-${variant.width}.webp`),
+        variant.buffer
+      );
+    }
+    return Response.json({ url: `/api/uploads/${stem}.webp` });
   }
 
   const name = `${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`;

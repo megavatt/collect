@@ -8,6 +8,7 @@ import {
   peopleWord,
 } from "@/lib/format";
 import type { TrackStatus } from "@/lib/marks";
+import { COVER_SIZES, srcSetFor } from "@/lib/image-variants";
 import CollectionProgressBadge from "@/components/collect/CollectionProgressBadge";
 
 interface Props {
@@ -51,6 +52,10 @@ export default function CollectionCard({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={coverImage}
+          srcSet={srcSetFor(coverImage)}
+          sizes={COVER_SIZES}
+          width={800}
+          height={500}
           alt={`Обложка коллекции «${title}» — ${chainName(chain)}`}
           loading="lazy"
         />

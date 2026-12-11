@@ -7,12 +7,24 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { getCollectingCounts, getProgressMap } from "@/lib/collect";
 import { syncCollectionStatuses } from "@/lib/collection-status";
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, absoluteUrl } from "@/lib/site";
+import { socialMeta } from "@/lib/og";
 import Filters from "@/components/Filters";
 import CollectionCard from "@/components/CollectionCard";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    alternates: { canonical: "/" },
+    ...socialMeta({
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      url: SITE_URL,
+      image: { url: absoluteUrl("/img/og-cover.png"), width: 1200, height: 630 },
+    }),
+  };
+}
 
 export default async function Home({
   searchParams,
@@ -32,6 +44,12 @@ export default async function Home({
     permanentRedirect(qs ? `${chainPath(chain)}?${qs}` : chainPath(chain));
   }
 
+  if (status === "active") {
+    permanentRedirect(
+      q.trim() ? `/active?q=${encodeURIComponent(q.trim())}` : "/active"
+    );
+  }
+
   await syncCollectionStatuses();
 
   const where: { status?: string } = {};
@@ -40,7 +58,10 @@ export default async function Home({
   const [collections, totals, collectingCounts] = await Promise.all([
     prisma.collection.findMany({
       where,
-      include: { _count: { select: { items: true } } },
+      include: {
+        _count: { select: { items: true } },
+        items: { select: { name: true } },
+      },
     }),
     prisma.collection.findMany({
       select: { status: true, _count: { select: { items: true } } },
@@ -54,7 +75,8 @@ export default async function Home({
       (c) =>
         !qLower ||
         c.title.toLowerCase().includes(qLower) ||
-        c.description.toLowerCase().includes(qLower)
+        c.description.toLowerCase().includes(qLower) ||
+        c.items.some((it) => it.name.toLowerCase().includes(qLower))
     )
     .sort(
       (a, b) =>
@@ -81,9 +103,9 @@ export default async function Home({
             <span className="hero-stat">
               <b>{totals.length}</b> коллекций
             </span>
-            <span className="hero-stat">
+            <Link href="/active" className="hero-stat hero-stat-link">
               <b>{activeCount}</b> идут сейчас
-            </span>
+            </Link>
             <span className="hero-stat">
               <b>{itemCount}</b> предметов
             </span>

@@ -119,6 +119,16 @@ body {
   margin-right: 0.35rem;
 }
 
+.hero-stat-link {
+  color: #fff;
+  text-decoration: none;
+}
+
+.hero-stat-link:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
 /* Filters */
 .filters-bar {
   background: var(--surface);
@@ -213,6 +223,28 @@ body {
 
 .back-link:hover {
   color: var(--accent);
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.breadcrumbs a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  color: var(--accent);
+}
+
+.breadcrumbs-sep {
+  opacity: 0.55;
 }
 
 .back-link-light {

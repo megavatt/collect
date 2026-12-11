@@ -8,6 +8,7 @@ import {
   isStatusId,
   itemsWord,
   peopleWord,
+  truncateText,
 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
@@ -15,6 +16,8 @@ import { getCollectionCollectState, getRareItemIds } from "@/lib/collect";
 import { syncCollectionStatuses } from "@/lib/collection-status";
 import { getRatingSummary, getVoterId } from "@/lib/rating";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import { socialMeta } from "@/lib/og";
+import { COLLECTION_COVER_SIZES, srcSetFor } from "@/lib/image-variants";
 import ItemGrid, { ItemView } from "@/components/ItemGrid";
 import CollectionRating from "@/components/CollectionRating";
 import MarksProvider from "@/components/collect/MarksProvider";
@@ -33,6 +36,7 @@ export async function generateMetadata({
       description: true,
       chain: true,
       itemTypes: true,
+      coverImage: true,
       _count: { select: { items: true } },
     },
   });
@@ -44,10 +48,19 @@ export async function generateMetadata({
   const countPart =
     count === 1 ? "1 предмет" : `все ${count} ${itemsWord(count)}`;
   const typesPart = collection.itemTypes ? `: ${collection.itemTypes}` : "";
+  const title = `Коллекция «${collection.title}» ${chainLabel} — ${countPart}${typesPart}, список и фото | ${SITE_NAME}`;
+  const description = truncateText(collection.description);
   return {
-    title: `Коллекция «${collection.title}» ${chainLabel} — ${countPart}${typesPart}, список и фото | ${SITE_NAME}`,
-    description: collection.description.slice(0, 200),
+    title,
+    description,
     alternates: { canonical: `/collections/${slug}` },
+    ...socialMeta({
+      title: `Коллекция «${collection.title}» — ${chainLabel}`,
+      description,
+      url: `${SITE_URL}/collections/${slug}`,
+      image: absoluteUrl(collection.coverImage),
+      type: "article",
+    }),
   };
 }
 
@@ -122,8 +135,41 @@ export default async function CollectionPage({
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Каталог", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: collection.title },
+          ...(chainMeta && isChainId(collection.chain)
+            ? [
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: chainMeta.name,
+                  item: `${SITE_URL}${chainPath(collection.chain)}`,
+                },
+              ]
+            : []),
+          {
+            "@type": "ListItem",
+            position: chainMeta ? 3 : 2,
+            name: collection.title,
+          },
         ],
+      },
+      {
+        "@type": "Event",
+        name: `Коллекция «${collection.title}» — ${chainLabel}`,
+        description: collection.description,
+        startDate: collection.startDate.toISOString().slice(0, 10),
+        ...(collection.endDate
+          ? { endDate: collection.endDate.toISOString().slice(0, 10) }
+          : {}),
+        image: absoluteUrl(collection.coverImage),
+        url: `${SITE_URL}/collections/${collection.slug}`,
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        location: {
+          "@type": "Place",
+          name: chainLabel,
+          address: { "@type": "PostalAddress", addressCountry: "RU" },
+        },
+        organizer: { "@type": "Organization", name: chainLabel },
       },
     ],
   };
@@ -141,10 +187,21 @@ export default async function CollectionPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <Link href="/" className="back-link d-inline-block mb-3">
-          <i className="bi bi-arrow-left me-1" />
-          Все коллекции
-        </Link>
+        <nav aria-label="Хлебные крошки" className="breadcrumbs mb-3">
+          <Link href="/">Каталог</Link>
+          <span className="breadcrumbs-sep" aria-hidden="true">
+            /
+          </span>
+          {chainMeta && isChainId(collection.chain) ? (
+            <Link href={chainPath(collection.chain)}>{chainMeta.name}</Link>
+          ) : (
+            <span>{chainLabel}</span>
+          )}
+          <span className="breadcrumbs-sep" aria-hidden="true">
+            /
+          </span>
+          <span aria-current="page">{collection.title}</span>
+        </nav>
 
         <div className="row g-4 collection-header align-items-start">
           <div className="col-lg-5">
@@ -152,6 +209,10 @@ export default async function CollectionPage({
             <img
               className="collection-cover"
               src={collection.coverImage}
+              srcSet={srcSetFor(collection.coverImage)}
+              sizes={COLLECTION_COVER_SIZES}
+              width={800}
+              height={500}
               alt={`Обложка коллекции «${collection.title}» — ${chainLabel}`}
             />
           </div>

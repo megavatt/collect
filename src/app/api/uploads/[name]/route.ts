@@ -26,17 +26,31 @@ export async function GET(
     return new Response("Not found", { status: 404 });
   }
 
+  let buf: Buffer;
+  let isFallback = false;
   try {
-    const buf = await fs.readFile(path.join(process.cwd(), "uploads", name));
-    return new Response(new Uint8Array(buf), {
-      headers: {
-        "Content-Type": contentType,
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
-      },
-    });
+    buf = await fs.readFile(path.join(process.cwd(), "uploads", name));
   } catch {
-    return new Response("Not found", { status: 404 });
+    // варианта может не быть (маленький оригинал или до прогона бэкфилла) — отдаём оригинал
+    const base = /^(.+)-(400|800)\.webp$/.exec(name)?.[1];
+    if (!base) return new Response("Not found", { status: 404 });
+    try {
+      buf = await fs.readFile(path.join(process.cwd(), "uploads", `${base}.webp`));
+      isFallback = true;
+    } catch {
+      return new Response("Not found", { status: 404 });
+    }
   }
+
+  return new Response(new Uint8Array(buf), {
+    headers: {
+      "Content-Type": contentType,
+      // фолбэк кэшируем ненадолго: после бэкфилла по этому URL появится настоящий вариант
+      "Cache-Control": isFallback
+        ? "public, max-age=300"
+        : "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+    },
+  });
 }

@@ -53,6 +53,13 @@ export function timeAgo(value: Date | string): string {
   return formatDate(value);
 }
 
+export function truncateText(text: string, max = 200): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${cut.slice(0, lastSpace > 0 ? lastSpace : max).trimEnd()}…`;
+}
+
 export function itemsWord(n: number): string {
   const mod10 = n % 10;
   const mod100 = n % 100;
