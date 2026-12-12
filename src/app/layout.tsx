@@ -157,6 +157,11 @@ export default async function RootLayout({
               Данные об акциях приведены по открытым источникам
             </span>
           </div>
+          <div className="container d-flex flex-wrap gap-3 mt-2 footer-legal-links">
+            <Link href="/privacy">Политика обработки персональных данных</Link>
+            <Link href="/rules">Правила сайта</Link>
+            <Link href="/terms">Пользовательское соглашение</Link>
+          </div>
         </footer>
       </body>
     </html>

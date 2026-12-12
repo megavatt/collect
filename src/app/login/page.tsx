@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import TelegramLogin from "@/components/TelegramLogin";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
@@ -56,6 +57,14 @@ export default async function LoginPage({
               </p>
             )}
           </div>
+
+          <p className="text-secondary small text-center mt-3 mb-0">
+            Входя на сайт, вы соглашаетесь с{" "}
+            <Link href="/terms">Пользовательским соглашением</Link> и{" "}
+            <Link href="/privacy">
+              Политикой обработки персональных данных
+            </Link>
+          </p>
         </div>
       </div>
     </div>
