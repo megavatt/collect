@@ -532,6 +532,55 @@ export async function getIncomingPendingCount(userId: string): Promise<number> {
   });
 }
 
+export interface GuestExchangePreview {
+  collectionTitle: string | null;
+  partners: ExchangePartner[];
+}
+
+// Превью обменов для гостей: партнёры самой активной коллекции, размытые на
+// странице. Ники и аватары скрыты ещё на сервере — в код страницы не попадают
+export async function getGuestExchangePreview(): Promise<GuestExchangePreview> {
+  const marks = await prisma.userItem.findMany({
+    where: {
+      status: "want",
+      user: {
+        contactEnc: { not: null },
+        nickname: { not: null },
+        city: { not: null },
+      },
+    },
+    select: { item: { select: { collectionId: true } } },
+  });
+  if (marks.length === 0) return { collectionTitle: null, partners: [] };
+
+  const counts = new Map<string, number>();
+  for (const m of marks) {
+    counts.set(m.item.collectionId, (counts.get(m.item.collectionId) ?? 0) + 1);
+  }
+  let topId = "";
+  let topCount = 0;
+  for (const [id, count] of counts) {
+    if (count > topCount) {
+      topId = id;
+      topCount = count;
+    }
+  }
+  const collection = await prisma.collection.findUnique({
+    where: { id: topId },
+    select: { id: true, title: true },
+  });
+  if (!collection) return { collectionTitle: null, partners: [] };
+
+  const partners = await getPartners("", collection.id);
+  return {
+    collectionTitle: collection.title,
+    partners: partners.slice(0, 6).map((p, i) => ({
+      ...p,
+      user: { ...p.user, id: `guest-${i}`, nickname: "Участник", avatar: null },
+    })),
+  };
+}
+
 // Активное предложение или принятый обмен между парой по коллекции (в любую сторону)
 export async function findOpenExchangeBetween(
   userA: string,
@@ -571,7 +620,9 @@ export type NotificationKind =
   | "exchange_declined"
   | "exchange_confirmed"
   | "exchange_completed"
-  | "review_new";
+  | "review_new"
+  | "collection_request_added"
+  | "collection_request_declined";
 
 export async function createNotification(
   userId: string,

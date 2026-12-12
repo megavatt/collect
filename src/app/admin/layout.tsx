@@ -34,6 +34,10 @@ export default async function AdminLayout({
             <i className="bi bi-arrow-left-right me-1" />
             Обмены
           </Link>
+          <Link href="/admin/requests" className="btn btn-outline-dark btn-sm">
+            <i className="bi bi-inbox me-1" />
+            Запросы
+          </Link>
           <LogoutButton />
         </div>
       </div>

@@ -89,14 +89,19 @@ export default async function RootLayout({
               <Link href="/" className="btn btn-sm btn-link nav-link-custom">
                 Каталог
               </Link>
-              {user && (
-                <Link
-                  href="/exchanges"
-                  className="btn btn-sm btn-link nav-link-custom"
-                >
-                  Обмены
-                </Link>
-              )}
+              <Link
+                href="/exchanges"
+                className="btn btn-sm btn-link nav-link-custom"
+              >
+                Обмены
+              </Link>
+              <Link
+                href="/request-collection"
+                className="btn btn-sm btn-link nav-link-custom"
+              >
+                <span className="d-none d-sm-inline">Добавить коллекцию</span>
+                <span className="d-sm-none">Добавить</span>
+              </Link>
               {user?.isAdmin && (
                 <Link
                   href="/admin"

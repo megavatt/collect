@@ -11,10 +11,12 @@ import {
   getArchivedExchanges,
   getIncomingPendingCount,
   getMyMarkCounts,
+  getGuestExchangePreview,
   type ExchangeTab,
 } from "@/lib/exchanges";
 import { formatDate } from "@/lib/format";
 import PartnersView from "@/components/exchanges/PartnersView";
+import GuestExchangePreview from "@/components/exchanges/GuestExchangePreview";
 import ExchangeCardView from "@/components/exchanges/ExchangeCardView";
 import UserRatingBadge from "@/components/exchanges/UserRatingBadge";
 import ConfirmExchangeButton from "@/components/exchanges/ConfirmExchangeButton";
@@ -38,8 +40,25 @@ export default async function ExchangesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await getSessionUser();
-  if (!user) redirect("/login");
-  if (!isProfileComplete(user)) redirect("/onboarding");
+  if (user && !isProfileComplete(user)) redirect("/onboarding");
+
+  if (!user) {
+    const preview = await getGuestExchangePreview();
+    return (
+      <div className="container exchanges-shell">
+        <h1 className="h3 mb-3">
+          <i className="bi bi-arrow-left-right me-2" />
+          Обмены
+        </h1>
+        <GuestExchangePreview
+          partners={preview.partners}
+          collectionTitle={preview.collectionTitle}
+          vkEnabled={!!process.env.VK_CLIENT_ID}
+          telegramUsername={process.env.TELEGRAM_BOT_USERNAME || ""}
+        />
+      </div>
+    );
+  }
 
   const sp = await searchParams;
   const tab = isExchangeTab(sp.tab) ? sp.tab : "find";

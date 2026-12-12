@@ -1629,3 +1629,51 @@ a.chain-badge:hover {
     gap: 0.15rem;
   }
 }
+
+/* Гостевое превью обменов: размытые карточки + диалог входа поверх */
+.guest-preview-wrap {
+  position: relative;
+}
+
+.guest-preview-blur {
+  filter: blur(7px);
+  pointer-events: none;
+  user-select: none;
+  max-height: 540px;
+  overflow: hidden;
+}
+
+.guest-preview-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.guest-login-card {
+  max-width: 420px;
+  width: 100%;
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Запрос на добавление коллекции */
+.request-shell {
+  padding: 2rem 0 3rem;
+  max-width: 640px;
+}
+
+.admin-request-select {
+  flex: 1 1 260px;
+  min-width: 260px;
+  max-width: 420px;
+}
+
+.admin-request-reason {
+  flex: 1 1 220px;
+  min-width: 220px;
+  max-width: 420px;
+}

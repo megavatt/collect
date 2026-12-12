@@ -19,6 +19,8 @@ function kindIcon(kind: string): string {
   if (kind === "exchange_confirmed") return "bi-check2-circle text-success";
   if (kind === "exchange_completed") return "bi-check2-all text-success";
   if (kind === "review_new") return "bi-chat-square-text";
+  if (kind === "collection_request_added") return "bi-plus-circle text-success";
+  if (kind === "collection_request_declined") return "bi-x-circle text-danger";
   return "bi-arrow-left-right";
 }
 

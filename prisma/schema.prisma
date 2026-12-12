@@ -23,6 +23,7 @@ model Collection {
   ratings     Rating[]
   trackedBy   UserCollection[]
   exchanges   Exchange[]
+  requests    CollectionRequest[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 }
@@ -59,6 +60,7 @@ model User {
   reviewsWritten   Review[]         @relation("ReviewAuthor")
   reviewsReceived  Review[]         @relation("ReviewTarget")
   notifications    Notification[]
+  collectionRequests CollectionRequest[]
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
@@ -151,7 +153,26 @@ model Review {
   @@index([targetId, createdAt])
 }
 
-// История последних 10 уведомлений пользователя (обмены)
+// Запрос пользователя на добавление коллекции: new | added | declined.
+// collectionId заполняется, когда админ отмечает запрос добавленным
+model CollectionRequest {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String
+  sourceUrl     String
+  status        String      @default("new")
+  collectionId  String?
+  collection    Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  declineReason String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
+// История последних 10 уведомлений пользователя (обмены, запросы коллекций)
 model Notification {
   id        String   @id @default(cuid())
   userId    String
