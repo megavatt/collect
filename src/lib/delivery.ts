@@ -7,6 +7,13 @@ export const DELIVERY_SERVICES = {
 
 export type DeliveryServiceId = keyof typeof DELIVERY_SERVICES;
 
+export const DELIVERY_SERVICE_ICONS: Record<DeliveryServiceId, string> = {
+  pochta: "/img/delivery/pochta.png",
+  ozon: "/img/delivery/ozon.svg",
+  cdek: "/img/delivery/cdek.svg",
+  yandex: "/img/delivery/yandex.png",
+};
+
 export const DELIVERY_SERVICE_IDS = Object.keys(
   DELIVERY_SERVICES
 ) as DeliveryServiceId[];

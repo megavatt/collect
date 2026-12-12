@@ -10,6 +10,7 @@ import {
   getExchangeCards,
   getArchivedExchanges,
   getIncomingPendingCount,
+  getMyMarkCounts,
   type ExchangeTab,
 } from "@/lib/exchanges";
 import { formatDate } from "@/lib/format";
@@ -58,6 +59,9 @@ export default async function ExchangesPage({
       null;
     if (selected) findCollectionSuffix = `&collection=${selected.slug}`;
     const partners = selected ? await getPartners(user.id, selected.id) : [];
+    const myMarks = selected
+      ? await getMyMarkCounts(user.id, selected.id)
+      : { want: 0, trade: 0 };
 
     body = (
       <>
@@ -121,8 +125,10 @@ export default async function ExchangesPage({
                   key={selected.id}
                   partners={partners}
                   collectionId={selected.id}
+                  collectionSlug={selected.slug}
                   collectionTitle={selected.title}
                   canPropose={!!user.contactEnc}
+                  myMarks={myMarks}
                 />
               ))}
           </>

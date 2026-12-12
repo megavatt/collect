@@ -4,6 +4,8 @@ import { formatDate } from "@/lib/format";
 import ExchangeItems from "@/components/exchanges/ExchangeItems";
 import RespondButtons from "@/components/exchanges/RespondButtons";
 import UserRatingBadge from "@/components/exchanges/UserRatingBadge";
+import MatchBadge from "@/components/exchanges/MatchBadge";
+import DeliveryIcons from "@/components/exchanges/DeliveryIcons";
 import ConfirmExchangeButton from "@/components/exchanges/ConfirmExchangeButton";
 
 export default function ExchangeCardView({
@@ -60,6 +62,7 @@ export default function ExchangeCardView({
                 nickname={counterpart.nickname}
                 rating={counterpart.rating}
               />
+              <MatchBadge match={card.match} />
             </div>
             {counterpart.city && (
               <div className="meta-line">
@@ -67,6 +70,10 @@ export default function ExchangeCardView({
                 {counterpart.city}
               </div>
             )}
+            <div className="meta-line">
+              <i className="bi bi-truck me-1" />
+              <DeliveryIcons services={counterpart.deliveryServices} />
+            </div>
           </div>
         </div>
         <div className="exchange-items-grid">
@@ -75,12 +82,16 @@ export default function ExchangeCardView({
             icon="bi-search"
             items={card.wants}
             emptyText="Ничего не ищет"
+            matchedIds={card.match.wantIds}
+            collapse
           />
           <ExchangeItems
             label={`${counterpart.nickname} меняет`}
             icon="bi-arrow-left-right"
             items={card.trades}
             emptyText="Пока ничего не меняет"
+            matchedIds={card.match.tradeIds}
+            collapse
           />
         </div>
         {card.status === "accepted" &&

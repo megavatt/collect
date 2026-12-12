@@ -1035,6 +1035,59 @@ a.chain-badge:hover {
   white-space: nowrap;
 }
 
+.exchange-item-chip-matched {
+  border-color: #1e7e34;
+  background: #e6f4ea;
+}
+
+.exchange-item-match-icon {
+  color: #1e7e34;
+  font-size: 0.7rem;
+  flex-shrink: 0;
+}
+
+.exchange-items-more {
+  border: 1px dashed #c9bfae;
+  background: transparent;
+  border-radius: 8px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.exchange-items-more:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.exchange-match-badge {
+  background: #e6f4ea;
+  color: #1e7e34;
+  font-weight: 700;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.delivery-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  vertical-align: middle;
+}
+
+.delivery-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.exchange-table .delivery-icon {
+  width: 16px;
+  height: 16px;
+}
+
 .exchange-view-toggle {
   flex-shrink: 0;
 }

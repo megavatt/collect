@@ -47,10 +47,20 @@ export interface ExchangePersonInfo {
 
 export type PartnerExchangeState = "none" | "outgoing" | "incoming" | "active";
 
+// Пересечение отметок партнёра с моими: give — его «Ищет» ∩ моё «Меняю»,
+// get — его «Меняет» ∩ моё «Ищу»
+export interface ExchangeMatch {
+  give: number;
+  get: number;
+  wantIds: string[];
+  tradeIds: string[];
+}
+
 export interface ExchangePartner {
   user: ExchangePersonInfo;
   wants: ExchangeItemInfo[];
   trades: ExchangeItemInfo[];
+  match: ExchangeMatch;
   exchangeState: PartnerExchangeState;
   exchangeDirection: "incoming" | "outgoing" | null;
 }
@@ -62,6 +72,7 @@ export interface ExchangeCard {
   counterpart: ExchangePersonInfo;
   wants: ExchangeItemInfo[];
   trades: ExchangeItemInfo[];
+  match: ExchangeMatch;
   contact: string | null;
   contactUntil: Date | null;
   createdAt: Date;
@@ -152,6 +163,39 @@ function itemInfo(m: {
   return { id: m.item.id, name: m.item.name, image: m.item.image };
 }
 
+function matchMarks(
+  wants: ExchangeItemInfo[],
+  trades: ExchangeItemInfo[],
+  myWants: Set<string>,
+  myTrades: Set<string>
+): ExchangeMatch {
+  const wantIds = wants.filter((w) => myTrades.has(w.id)).map((w) => w.id);
+  const tradeIds = trades.filter((t) => myWants.has(t.id)).map((t) => t.id);
+  return { give: wantIds.length, get: tradeIds.length, wantIds, tradeIds };
+}
+
+function splitMyMarks(marks: { status: string; itemId: string }[]) {
+  return {
+    myWants: new Set(marks.filter((m) => m.status === "want").map((m) => m.itemId)),
+    myTrades: new Set(marks.filter((m) => m.status === "trade").map((m) => m.itemId)),
+  };
+}
+
+// Мои отметки «Ищу»/«Меняю» по коллекции — для подсказки в подборе
+export async function getMyMarkCounts(
+  userId: string,
+  collectionId: string
+): Promise<{ want: number; trade: number }> {
+  const marks = await prisma.userItem.findMany({
+    where: { userId, status: { in: ["want", "trade"] }, item: { collectionId } },
+    select: { status: true },
+  });
+  return {
+    want: marks.filter((m) => m.status === "want").length,
+    trade: marks.filter((m) => m.status === "trade").length,
+  };
+}
+
 // Партнёры: пользователи с отметкой «Ищу» по коллекции и заполненным контактом
 export async function getPartners(
   userId: string,
@@ -191,7 +235,7 @@ export async function getPartners(
   }
   const partnerIds = [...byUser.keys()];
 
-  const [tradeMarks, exchanges, ratings] = await Promise.all([
+  const [tradeMarks, exchanges, ratings, myMarks] = await Promise.all([
     prisma.userItem.findMany({
       where: {
         status: "trade",
@@ -221,7 +265,16 @@ export async function getPartners(
       },
     }),
     getRatingCounts(partnerIds),
+    prisma.userItem.findMany({
+      where: {
+        userId,
+        status: { in: ["want", "trade"] },
+        item: { collectionId },
+      },
+      select: { status: true, itemId: true },
+    }),
   ]);
+  const { myWants, myTrades } = splitMyMarks(myMarks);
 
   const tradesByUser = new Map<string, ExchangeItemInfo[]>();
   for (const m of tradeMarks) {
@@ -250,16 +303,19 @@ export async function getPartners(
   const partners: ExchangePartner[] = [];
   for (const [id, entry] of byUser) {
     const state = stateByUser.get(id);
+    const trades = tradesByUser.get(id) ?? [];
     partners.push({
       user: personInfo(entry.user, ratings),
       wants: entry.wants,
-      trades: tradesByUser.get(id) ?? [],
+      trades,
+      match: matchMarks(entry.wants, trades, myWants, myTrades),
       exchangeState: state?.state ?? "none",
       exchangeDirection: state?.direction ?? null,
     });
   }
   partners.sort(
     (a, b) =>
+      b.match.give + b.match.get - (a.match.give + a.match.get) ||
       b.wants.length - a.wants.length ||
       a.user.nickname.localeCompare(b.user.nickname, "ru")
   );
@@ -341,7 +397,8 @@ export async function getExchangeCards(
   const counterpartIds = visible.map((e) =>
     direction === "incoming" ? e.fromUserId : e.toUserId
   );
-  const [marks, ratings] = await Promise.all([
+  const collectionIds = [...new Set(visible.map((e) => e.collectionId))];
+  const [marks, ratings, myMarks] = await Promise.all([
     getCounterpartMarks(
       visible.map((e) => ({
         userId: direction === "incoming" ? e.fromUserId : e.toUserId,
@@ -349,7 +406,28 @@ export async function getExchangeCards(
       }))
     ),
     getRatingCounts(counterpartIds),
+    prisma.userItem.findMany({
+      where: {
+        userId,
+        status: { in: ["want", "trade"] },
+        item: { collectionId: { in: collectionIds } },
+      },
+      select: {
+        status: true,
+        itemId: true,
+        item: { select: { collectionId: true } },
+      },
+    }),
   ]);
+  const myMarksByCollection = new Map<
+    string,
+    { status: string; itemId: string }[]
+  >();
+  for (const m of myMarks) {
+    const list = myMarksByCollection.get(m.item.collectionId) ?? [];
+    list.push(m);
+    myMarksByCollection.set(m.item.collectionId, list);
+  }
 
   const cards: ExchangeCard[] = visible.map((e) => {
     const counterpart = direction === "incoming" ? e.fromUser : e.toUser;
@@ -357,13 +435,19 @@ export async function getExchangeCards(
     const open = accepted && isContactWindowOpen(e.acceptedAt);
     const key = `${counterpart.id}:${e.collectionId}`;
     const m = marks.get(key);
+    const { myWants, myTrades } = splitMyMarks(
+      myMarksByCollection.get(e.collectionId) ?? []
+    );
+    const wants = m?.wants ?? [];
+    const trades = m?.trades ?? [];
     return {
       id: e.id,
       status: accepted ? "accepted" : "pending",
       collection: e.collection,
       counterpart: personInfo(counterpart, ratings),
-      wants: m?.wants ?? [],
-      trades: m?.trades ?? [],
+      wants,
+      trades,
+      match: matchMarks(wants, trades, myWants, myTrades),
       contact:
         open && counterpart.contactEnc
           ? decryptContact(counterpart.contactEnc)

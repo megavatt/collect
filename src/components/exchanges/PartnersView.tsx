@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import type { ExchangePartner } from "@/lib/exchanges";
 import {
   getExchangeViewSnapshot,
@@ -17,13 +18,17 @@ const NO_DELIVERY = "none";
 export default function PartnersView({
   partners,
   collectionId,
+  collectionSlug,
   collectionTitle,
   canPropose,
+  myMarks,
 }: {
   partners: ExchangePartner[];
   collectionId: string;
+  collectionSlug: string;
   collectionTitle: string;
   canPropose: boolean;
+  myMarks: { want: number; trade: number };
 }) {
   const view = useSyncExternalStore(
     subscribeExchangeView,
@@ -32,6 +37,7 @@ export default function PartnersView({
   );
   const [city, setCity] = useState("");
   const [services, setServices] = useState<string[]>([]);
+  const [onlyMatches, setOnlyMatches] = useState(false);
 
   const cities = useMemo(
     () =>
@@ -45,6 +51,7 @@ export default function PartnersView({
     () =>
       partners.filter((p) => {
         if (city && p.user.city !== city) return false;
+        if (onlyMatches && p.match.give + p.match.get === 0) return false;
         if (services.length === 0) return true;
         return services.some((s) =>
           s === NO_DELIVERY
@@ -52,10 +59,10 @@ export default function PartnersView({
             : p.user.deliveryServices.includes(s)
         );
       }),
-    [partners, city, services]
+    [partners, city, services, onlyMatches]
   );
 
-  const filtersActive = city !== "" || services.length > 0;
+  const filtersActive = city !== "" || services.length > 0 || onlyMatches;
 
   function toggleService(id: string) {
     setServices((prev) =>
@@ -66,10 +73,26 @@ export default function PartnersView({
   function resetFilters() {
     setCity("");
     setServices([]);
+    setOnlyMatches(false);
   }
+
+  const hasMyMarks = myMarks.want + myMarks.trade > 0;
 
   return (
     <>
+      {!hasMyMarks && (
+        <div className="alert exchange-alert d-flex align-items-start gap-2 mb-3">
+          <i className="bi bi-info-circle mt-1" />
+          <span>
+            У вас нет отметок «Ищу»/«Меняю» по этой коллекции, поэтому
+            совпадения с партнёрами не показываются. Отметьте предметы на{" "}
+            <Link href={`/collections/${collectionSlug}`} className="alert-link">
+              странице коллекции
+            </Link>{" "}
+            — и здесь появится, что вы можете отдать и получить.
+          </span>
+        </div>
+      )}
       <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
         <div className="meta-line">
           Пользователи, которые ищут предметы коллекции «{collectionTitle}»:
@@ -132,6 +155,20 @@ export default function PartnersView({
             aria-pressed={services.includes(NO_DELIVERY)}
           >
             Не указано
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm exchange-filter-chip${onlyMatches ? " active" : ""}`}
+            onClick={() => setOnlyMatches((v) => !v)}
+            aria-pressed={onlyMatches}
+            disabled={!hasMyMarks}
+            title={
+              hasMyMarks
+                ? "Показать только партнёров, с которыми есть совпадения"
+                : "Сначала отметьте «Ищу»/«Меняю» в коллекции"
+            }
+          >
+            <i className="bi bi-arrow-left-right me-1" />С совпадениями
           </button>
         </div>
         {filtersActive && (

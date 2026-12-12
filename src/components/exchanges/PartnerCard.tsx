@@ -1,8 +1,9 @@
 import type { ExchangePartner } from "@/lib/exchanges";
-import { deliveryServiceLabels } from "@/lib/delivery";
 import ExchangeItems from "@/components/exchanges/ExchangeItems";
 import PartnerAction from "@/components/exchanges/PartnerAction";
 import UserRatingBadge from "@/components/exchanges/UserRatingBadge";
+import MatchBadge from "@/components/exchanges/MatchBadge";
+import DeliveryIcons from "@/components/exchanges/DeliveryIcons";
 
 export default function PartnerCard({
   partner,
@@ -33,6 +34,7 @@ export default function PartnerCard({
                 nickname={user.nickname}
                 rating={user.rating}
               />
+              <MatchBadge match={partner.match} />
             </div>
             <div className="meta-line">
               <i className="bi bi-geo-alt" />
@@ -42,20 +44,23 @@ export default function PartnerCard({
         </div>
         <div className="meta-line">
           <i className="bi bi-truck me-1" />
-          Меняется через:{" "}
-          {deliveryServiceLabels(user.deliveryServices) || "Не указано"}
+          <DeliveryIcons services={user.deliveryServices} />
         </div>
         <ExchangeItems
           label="Ищет"
           icon="bi-search"
           items={wants}
           emptyText="Ничего не ищет"
+          matchedIds={partner.match.wantIds}
+          collapse
         />
         <ExchangeItems
           label="Меняет"
           icon="bi-arrow-left-right"
           items={trades}
           emptyText="Пока ничего не меняет"
+          matchedIds={partner.match.tradeIds}
+          collapse
         />
         <div className="mt-auto pt-1">
           <PartnerAction

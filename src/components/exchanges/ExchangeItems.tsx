@@ -1,15 +1,20 @@
 import type { ExchangeItemInfo } from "@/lib/exchanges";
+import ExchangeItemChips from "@/components/exchanges/ExchangeItemChips";
 
 export default function ExchangeItems({
   label,
   icon,
   items,
   emptyText,
+  matchedIds,
+  collapse = false,
 }: {
   label: string;
   icon: string;
   items: ExchangeItemInfo[];
   emptyText: string;
+  matchedIds?: string[];
+  collapse?: boolean;
 }) {
   return (
     <div className="exchange-items">
@@ -20,15 +25,11 @@ export default function ExchangeItems({
       {items.length === 0 ? (
         <span className="text-secondary small">{emptyText}</span>
       ) : (
-        <div className="exchange-items-list">
-          {items.map((it) => (
-            <span key={it.id} className="exchange-item-chip" title={it.name}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={it.image} alt="" />
-              <span className="exchange-item-name">{it.name}</span>
-            </span>
-          ))}
-        </div>
+        <ExchangeItemChips
+          items={items}
+          matchedIds={matchedIds}
+          collapse={collapse}
+        />
       )}
     </div>
   );
