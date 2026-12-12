@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
-import { createNotification } from "@/lib/exchanges";
+import { createNotification, isPendingExpired } from "@/lib/exchanges";
 
 export async function POST(
   _req: Request,
@@ -23,6 +23,12 @@ export async function POST(
     return Response.json(
       { error: "Это предложение адресовано другому пользователю" },
       { status: 403 }
+    );
+  }
+  if (exchange.status === "pending" && isPendingExpired(exchange.createdAt)) {
+    return Response.json(
+      { error: "Предложение уже истекло" },
+      { status: 400 }
     );
   }
 

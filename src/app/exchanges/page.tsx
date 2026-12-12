@@ -187,8 +187,9 @@ export default async function ExchangesPage({
         <div className="card admin-card">
           <div className="card-body text-secondary">
             Архив пуст. Сюда попадают принятые обмены, у которых истёк
-            трёхдневный срок показа контакта, и обмены, которые оба участника
-            подтвердили кнопкой «Обмен состоялся».
+            трёхдневный срок показа контакта, обмены, которые оба участника
+            подтвердили кнопкой «Обмен состоялся», и предложения, оставшиеся
+            без ответа 3 дня.
           </div>
         </div>
       ) : (
@@ -215,6 +216,11 @@ export default async function ExchangesPage({
                         <i className="bi bi-check2-circle me-1" />
                         Состоялся
                       </span>
+                    ) : a.unanswered ? (
+                      <span className="badge exchange-archived-badge">
+                        <i className="bi bi-hourglass-split me-1" />
+                        Истёк без ответа
+                      </span>
                     ) : (
                       <span className="badge exchange-archived-badge">
                         <i className="bi bi-archive me-1" />В архиве
@@ -224,8 +230,10 @@ export default async function ExchangesPage({
                   <div className="meta-line mt-1 d-flex align-items-center gap-2 flex-wrap">
                     <span>
                       Обмен с {a.counterpart.nickname}
-                      {a.counterpart.city ? ` (${a.counterpart.city})` : ""} ·
-                      принят {formatDate(a.acceptedAt)}
+                      {a.counterpart.city ? ` (${a.counterpart.city})` : ""} ·{" "}
+                      {a.acceptedAt
+                        ? `принят ${formatDate(a.acceptedAt)}`
+                        : `предложен ${formatDate(a.createdAt)}`}
                     </span>
                     <UserRatingBadge
                       userId={a.counterpart.id}
@@ -236,24 +244,28 @@ export default async function ExchangesPage({
                   <div className="meta-line">
                     {a.completed
                       ? "Обмен подтверждён обоими участниками"
-                      : "Контакт скрыт по истечении 3 дней"}
+                      : a.unanswered
+                        ? "Предложение осталось без ответа и истекло через 3 дня"
+                        : "Контакт скрыт по истечении 3 дней"}
                   </div>
-                  <div className="mt-2 exchange-archive-action">
-                    {a.completed ? (
-                      <ReviewButton
-                        exchangeId={a.id}
-                        existing={a.myReview}
-                        compact
-                      />
-                    ) : a.myConfirmed ? (
-                      <span className="badge exchange-state-badge">
-                        <i className="bi bi-hourglass-split me-1" />
-                        Ждём подтверждения партнёра
-                      </span>
-                    ) : (
-                      <ConfirmExchangeButton exchangeId={a.id} compact />
-                    )}
-                  </div>
+                  {!a.unanswered && (
+                    <div className="mt-2 exchange-archive-action">
+                      {a.completed ? (
+                        <ReviewButton
+                          exchangeId={a.id}
+                          existing={a.myReview}
+                          compact
+                        />
+                      ) : a.myConfirmed ? (
+                        <span className="badge exchange-state-badge">
+                          <i className="bi bi-hourglass-split me-1" />
+                          Ждём подтверждения партнёра
+                        </span>
+                      ) : (
+                        <ConfirmExchangeButton exchangeId={a.id} compact />
+                      )}
+                    </div>
+                  )}
                 </div>
               </li>
             ))}

@@ -295,6 +295,9 @@ function FragmentRow({
               истёк {formatDate(row.contactUntil)}
             </div>
           )}
+          {row.state === "expired" && !row.contactUntil && (
+            <div className="small text-secondary mt-1">без ответа 3 дня</div>
+          )}
           {row.state === "completed" && row.completedAt && (
             <div className="small text-secondary mt-1">
               {formatDate(row.completedAt)}
@@ -336,6 +339,9 @@ function FragmentRow({
                   )}
                   {row.state === "expired" && row.contactUntil && (
                     <li>Контакт закрылся: {formatDateTime(row.contactUntil)}</li>
+                  )}
+                  {row.state === "expired" && !row.contactUntil && (
+                    <li>Истёк без ответа через 3 дня</li>
                   )}
                   {row.completedAt && (
                     <li>Состоялся: {formatDateTime(row.completedAt)}</li>

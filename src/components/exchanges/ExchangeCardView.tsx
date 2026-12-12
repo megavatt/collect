@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ExchangeCard } from "@/lib/exchanges";
+import { CONTACT_WINDOW_MS, type ExchangeCard } from "@/lib/exchanges";
 import { formatDate } from "@/lib/format";
 import ExchangeItems from "@/components/exchanges/ExchangeItems";
 import RespondButtons from "@/components/exchanges/RespondButtons";
@@ -47,6 +47,16 @@ export default function ExchangeCardView({
             {formatDate(card.createdAt)}
           </span>
         </div>
+        {card.status === "pending" && (
+          <div className="meta-line mb-2">
+            <i className="bi bi-hourglass-split me-1" />
+            Без ответа предложение истечёт{" "}
+            {formatDate(
+              new Date(card.createdAt.getTime() + CONTACT_WINDOW_MS)
+            )}{" "}
+            и уйдёт в архив
+          </div>
+        )}
         <div className="d-flex align-items-center gap-2 mb-2">
           {counterpart.avatar ? (
             // eslint-disable-next-line @next/next/no-img-element

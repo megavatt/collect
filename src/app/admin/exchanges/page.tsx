@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { CONTACT_WINDOW_MS, isContactWindowOpen } from "@/lib/exchanges";
+import {
+  CONTACT_WINDOW_MS,
+  isContactWindowOpen,
+  isPendingExpired,
+} from "@/lib/exchanges";
 import ExchangesDashboard, {
   type AdminExchangeRow,
   type AdminExchangeState,
@@ -27,7 +31,8 @@ export default async function AdminExchangesPage() {
   const rows: AdminExchangeRow[] = exchanges.map((e) => {
     let state: AdminExchangeState;
     if (e.status === "declined") state = "declined";
-    else if (e.status === "pending") state = "pending";
+    else if (e.status === "pending")
+      state = isPendingExpired(e.createdAt) ? "expired" : "pending";
     else if (e.completedAt) state = "completed";
     else if (isContactWindowOpen(e.acceptedAt)) state = "active";
     else state = "expired";

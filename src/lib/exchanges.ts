@@ -9,7 +9,9 @@ import {
 } from "@/lib/reviews";
 
 // Контакт участников принятого обмена открыт 3 дня, потом обмен уходит в архив.
-// Если оба участника подтвердили «Обмен состоялся» (completedAt) — архив сразу
+// Если оба участника подтвердили «Обмен состоялся» (completedAt) — архив сразу.
+// На ответ на предложение тоже даётся 3 дня: без ответа оно истекает и уходит
+// в архив (статус pending не меняется, истечение вычисляется из createdAt)
 export const CONTACT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
 export type ExchangeTab = "find" | "incoming" | "outgoing" | "archive";
@@ -86,7 +88,10 @@ export interface ArchivedExchange {
   direction: "incoming" | "outgoing";
   collection: ExchangeCollectionInfo;
   counterpart: ExchangePersonInfo;
-  acceptedAt: Date;
+  acceptedAt: Date | null;
+  createdAt: Date;
+  // Предложение осталось без ответа 3 дня и истекло
+  unanswered: boolean;
   completed: boolean;
   myConfirmed: boolean;
   partnerConfirmed: boolean;
@@ -101,6 +106,10 @@ export function isContactWindowOpen(acceptedAt: Date | null): boolean {
   return (
     !!acceptedAt && acceptedAt.getTime() + CONTACT_WINDOW_MS > Date.now()
   );
+}
+
+export function isPendingExpired(createdAt: Date): boolean {
+  return createdAt.getTime() + CONTACT_WINDOW_MS <= Date.now();
 }
 
 const COLLECTION_SELECT = {
@@ -260,6 +269,7 @@ export async function getPartners(
         fromUserId: true,
         toUserId: true,
         status: true,
+        createdAt: true,
         acceptedAt: true,
         completedAt: true,
       },
@@ -291,6 +301,7 @@ export async function getPartners(
     const otherId = e.fromUserId === userId ? e.toUserId : e.fromUserId;
     const direction = e.fromUserId === userId ? "outgoing" : "incoming";
     if (e.status === "pending") {
+      if (isPendingExpired(e.createdAt)) continue;
       stateByUser.set(otherId, {
         state: direction === "outgoing" ? "outgoing" : "incoming",
         direction,
@@ -389,10 +400,10 @@ export async function getExchangeCards(
     orderBy: { createdAt: "desc" },
   });
 
-  const visible = exchanges.filter(
-    (e) =>
-      e.status === "pending" ||
-      (!e.completedAt && isContactWindowOpen(e.acceptedAt))
+  const visible = exchanges.filter((e) =>
+    e.status === "pending"
+      ? !isPendingExpired(e.createdAt)
+      : !e.completedAt && isContactWindowOpen(e.acceptedAt)
   );
   const counterpartIds = visible.map((e) =>
     direction === "incoming" ? e.fromUserId : e.toUserId
@@ -476,13 +487,18 @@ export async function getArchivedExchanges(
   const cutoff = new Date(Date.now() - CONTACT_WINDOW_MS);
   const exchanges = await prisma.exchange.findMany({
     where: {
-      status: "accepted",
       OR: [{ fromUserId: userId }, { toUserId: userId }],
       AND: [
         {
           OR: [
-            { completedAt: { not: null } },
-            { acceptedAt: { lt: cutoff } },
+            {
+              status: "accepted",
+              OR: [
+                { completedAt: { not: null } },
+                { acceptedAt: { lt: cutoff } },
+              ],
+            },
+            { status: "pending", createdAt: { lt: cutoff } },
           ],
         },
       ],
@@ -492,7 +508,7 @@ export async function getArchivedExchanges(
       fromUser: { select: PERSON_SELECT },
       toUser: { select: PERSON_SELECT },
     },
-    orderBy: { acceptedAt: "desc" },
+    orderBy: { createdAt: "desc" },
   });
   const [ratings, myReviews] = await Promise.all([
     getRatingCounts(
@@ -506,29 +522,41 @@ export async function getArchivedExchanges(
     }),
   ]);
   const reviewByExchange = new Map(myReviews.map((r) => [r.exchangeId, r]));
-  return exchanges.map((e) => {
-    const direction = e.fromUserId === userId ? "outgoing" : "incoming";
-    const counterpart = direction === "outgoing" ? e.toUser : e.fromUser;
-    const review = reviewByExchange.get(e.id);
-    return {
-      id: e.id,
-      direction,
-      collection: e.collection,
-      counterpart: personInfo(counterpart, ratings),
-      acceptedAt: e.acceptedAt as Date,
-      completed: !!e.completedAt,
-      myConfirmed:
-        direction === "outgoing" ? !!e.fromConfirmedAt : !!e.toConfirmedAt,
-      partnerConfirmed:
-        direction === "outgoing" ? !!e.toConfirmedAt : !!e.fromConfirmedAt,
-      myReview: review ? { value: review.value, text: review.text } : null,
-    };
-  });
+  return exchanges
+    .map((e): ArchivedExchange => {
+      const direction = e.fromUserId === userId ? "outgoing" : "incoming";
+      const counterpart = direction === "outgoing" ? e.toUser : e.fromUser;
+      const review = reviewByExchange.get(e.id);
+      return {
+        id: e.id,
+        direction,
+        collection: e.collection,
+        counterpart: personInfo(counterpart, ratings),
+        acceptedAt: e.acceptedAt,
+        createdAt: e.createdAt,
+        unanswered: e.status === "pending",
+        completed: !!e.completedAt,
+        myConfirmed:
+          direction === "outgoing" ? !!e.fromConfirmedAt : !!e.toConfirmedAt,
+        partnerConfirmed:
+          direction === "outgoing" ? !!e.toConfirmedAt : !!e.fromConfirmedAt,
+        myReview: review ? { value: review.value, text: review.text } : null,
+      };
+    })
+    .sort(
+      (a, b) =>
+        (b.acceptedAt ?? b.createdAt).getTime() -
+        (a.acceptedAt ?? a.createdAt).getTime()
+    );
 }
 
 export async function getIncomingPendingCount(userId: string): Promise<number> {
   return prisma.exchange.count({
-    where: { toUserId: userId, status: "pending" },
+    where: {
+      toUserId: userId,
+      status: "pending",
+      createdAt: { gt: new Date(Date.now() - CONTACT_WINDOW_MS) },
+    },
   });
 }
 
@@ -601,6 +629,7 @@ export async function findOpenExchangeBetween(
       fromUserId: true,
       toUserId: true,
       status: true,
+      createdAt: true,
       acceptedAt: true,
       completedAt: true,
     },
@@ -608,8 +637,10 @@ export async function findOpenExchangeBetween(
   return (
     exchanges.find(
       (e) =>
-        e.status === "pending" ||
-        (!e.completedAt && isContactWindowOpen(e.acceptedAt))
+        (e.status === "pending" && !isPendingExpired(e.createdAt)) ||
+        (e.status === "accepted" &&
+          !e.completedAt &&
+          isContactWindowOpen(e.acceptedAt))
     ) ?? null
   );
 }
