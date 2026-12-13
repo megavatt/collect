@@ -104,6 +104,7 @@ export default async function CollectionPage({
     name: it.name,
     description: it.description,
     image: it.image,
+    imageBack: it.imageBack,
     isSecret: it.isSecret,
     isRare: rareIds.has(it.id),
   }));
@@ -126,7 +127,9 @@ export default async function CollectionPage({
             "@type": "ListItem",
             position: i + 1,
             name: it.name,
-            image: absoluteUrl(it.image),
+            image: it.imageBack
+              ? [absoluteUrl(it.image), absoluteUrl(it.imageBack)]
+              : absoluteUrl(it.image),
           })),
         },
       },

@@ -35,6 +35,8 @@ model Item {
   name         String
   description  String
   image        String
+  // Оборотная сторона для двухсторонних предметов; null — предмет односторонний
+  imageBack    String?
   position     Int        @default(0)
   isSecret     Boolean    @default(false)
   marks        UserItem[]

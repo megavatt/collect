@@ -9,6 +9,7 @@ export interface ItemView {
   name: string;
   description: string;
   image: string;
+  imageBack: string | null;
   isSecret: boolean;
   isRare: boolean;
 }
@@ -46,17 +47,27 @@ function MarkButtons({ itemId, large }: { itemId: string; large?: boolean }) {
 
 export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
   const [active, setActive] = useState<ItemView | null>(null);
+  const [side, setSide] = useState<"front" | "back">("front");
 
-  const altFor = (it: ItemView) =>
-    `${it.name} — коллекция «${collectionTitle}», ${chainName}`;
+  const altFor = (it: ItemView, back = false) =>
+    `${it.name}${back ? " — оборотная сторона" : ""} — коллекция «${collectionTitle}», ${chainName}`;
+
+  function openItem(it: ItemView) {
+    setSide("front");
+    setActive(it);
+  }
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setActive(null);
+      if (active?.imageBack) {
+        if (e.key === "ArrowLeft") setSide("front");
+        if (e.key === "ArrowRight") setSide("back");
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [active]);
 
   useEffect(() => {
     document.body.style.overflow = active ? "hidden" : "";
@@ -74,11 +85,19 @@ export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
               <button
                 type="button"
                 className="item-card-open"
-                onClick={() => setActive(it)}
+                onClick={() => openItem(it)}
               >
                 <div className="item-img-wrap">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={it.image} alt={altFor(it)} loading="lazy" />
+                  {it.imageBack && (
+                    <span
+                      className="badge sides-badge"
+                      title="Двухсторонний предмет — есть оборотная сторона"
+                    >
+                      <i className="bi bi-arrow-repeat" />
+                    </span>
+                  )}
                   {it.isSecret && (
                     <span className="badge secret-badge">Секретная</span>
                   )}
@@ -118,7 +137,38 @@ export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
               onClick={() => setActive(null)}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={active.image} alt={altFor(active)} />
+            <img
+              src={
+                side === "back" && active.imageBack
+                  ? active.imageBack
+                  : active.image
+              }
+              alt={altFor(active, side === "back")}
+            />
+            {active.imageBack && (
+              <div
+                className="item-side-switch"
+                role="group"
+                aria-label="Сторона предмета"
+              >
+                <button
+                  type="button"
+                  className={`item-side-btn${side === "front" ? " active" : ""}`}
+                  onClick={() => setSide("front")}
+                  aria-pressed={side === "front"}
+                >
+                  Лицевая
+                </button>
+                <button
+                  type="button"
+                  className={`item-side-btn${side === "back" ? " active" : ""}`}
+                  onClick={() => setSide("back")}
+                  aria-pressed={side === "back"}
+                >
+                  Оборотная
+                </button>
+              </div>
+            )}
             <div className="card-body">
               <h3 className="h5 d-flex align-items-center gap-2 flex-wrap">
                 {active.name}

@@ -12,6 +12,7 @@ interface ItemRow {
   name: string;
   description: string;
   image: string;
+  imageBack: string;
   isSecret: boolean;
 }
 
@@ -27,7 +28,13 @@ interface InitialData {
   status: string;
   sourceUrl: string;
   itemTypes: string;
-  items: { name: string; description: string; image: string; isSecret: boolean }[];
+  items: {
+    name: string;
+    description: string;
+    image: string;
+    imageBack: string;
+    isSecret: boolean;
+  }[];
 }
 
 let keyCounter = 0;
@@ -169,6 +176,7 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
         name: it.name,
         description: it.description,
         image: it.image,
+        imageBack: it.imageBack,
         isSecret: it.isSecret,
       })),
     };
@@ -351,7 +359,14 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
           onClick={() =>
             setItems((rows) => [
               ...rows,
-              { key: newKey(), name: "", description: "", image: "", isSecret: false },
+              {
+                key: newKey(),
+                name: "",
+                description: "",
+                image: "",
+                imageBack: "",
+                isSecret: false,
+              },
             ])
           }
         >
@@ -435,10 +450,17 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
               </div>
               <div className="col-md-4">
                 <ImageField
-                  label="Картинка"
+                  label="Картинка (лицевая сторона)"
                   value={it.image}
                   onChange={(v) => updateItem(it.key, { image: v })}
                 />
+                <div className="mt-2">
+                  <ImageField
+                    label="Оборотная сторона (необязательно)"
+                    value={it.imageBack}
+                    onChange={(v) => updateItem(it.key, { imageBack: v })}
+                  />
+                </div>
               </div>
             </div>
           </div>

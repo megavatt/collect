@@ -5,6 +5,7 @@ export interface ItemInput {
   name: string;
   description: string;
   image: string;
+  imageBack: string | null;
   isSecret: boolean;
 }
 
@@ -83,6 +84,7 @@ export function parseCollectionBody(body: unknown): ParseResult {
       name,
       description: str(it.description),
       image: str(it.image),
+      imageBack: str(it.imageBack) || null,
       isSecret: it.isSecret === true,
     });
   }

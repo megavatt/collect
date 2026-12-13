@@ -13,7 +13,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       chain: true,
       status: true,
       coverImage: true,
-      items: { select: { image: true }, orderBy: { position: "asc" } },
+      items: {
+        select: { image: true, imageBack: true },
+        orderBy: { position: "asc" },
+      },
     },
     orderBy: { updatedAt: "desc" },
   });
@@ -56,7 +59,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
       images: [
         absoluteUrl(c.coverImage),
-        ...c.items.map((it) => absoluteUrl(it.image)),
+        ...c.items.flatMap((it) =>
+          it.imageBack
+            ? [absoluteUrl(it.image), absoluteUrl(it.imageBack)]
+            : [absoluteUrl(it.image)]
+        ),
       ],
     })),
   ];
