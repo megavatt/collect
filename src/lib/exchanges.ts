@@ -183,10 +183,10 @@ function matchMarks(
   return { give: wantIds.length, get: tradeIds.length, wantIds, tradeIds };
 }
 
-function splitMyMarks(marks: { status: string; itemId: string }[]) {
+function splitMyMarks(marks: { want: boolean; trade: boolean; itemId: string }[]) {
   return {
-    myWants: new Set(marks.filter((m) => m.status === "want").map((m) => m.itemId)),
-    myTrades: new Set(marks.filter((m) => m.status === "trade").map((m) => m.itemId)),
+    myWants: new Set(marks.filter((m) => m.want).map((m) => m.itemId)),
+    myTrades: new Set(marks.filter((m) => m.trade).map((m) => m.itemId)),
   };
 }
 
@@ -196,12 +196,16 @@ export async function getMyMarkCounts(
   collectionId: string
 ): Promise<{ want: number; trade: number }> {
   const marks = await prisma.userItem.findMany({
-    where: { userId, status: { in: ["want", "trade"] }, item: { collectionId } },
-    select: { status: true },
+    where: {
+      userId,
+      OR: [{ want: true }, { trade: true }],
+      item: { collectionId },
+    },
+    select: { want: true, trade: true },
   });
   return {
-    want: marks.filter((m) => m.status === "want").length,
-    trade: marks.filter((m) => m.status === "trade").length,
+    want: marks.filter((m) => m.want).length,
+    trade: marks.filter((m) => m.trade).length,
   };
 }
 
@@ -212,7 +216,7 @@ export async function getPartners(
 ): Promise<ExchangePartner[]> {
   const wantMarks = await prisma.userItem.findMany({
     where: {
-      status: "want",
+      want: true,
       item: { collectionId },
       userId: { not: userId },
       user: {
@@ -247,7 +251,7 @@ export async function getPartners(
   const [tradeMarks, exchanges, ratings, myMarks] = await Promise.all([
     prisma.userItem.findMany({
       where: {
-        status: "trade",
+        trade: true,
         item: { collectionId },
         userId: { in: partnerIds },
       },
@@ -278,10 +282,10 @@ export async function getPartners(
     prisma.userItem.findMany({
       where: {
         userId,
-        status: { in: ["want", "trade"] },
+        OR: [{ want: true }, { trade: true }],
         item: { collectionId },
       },
-      select: { status: true, itemId: true },
+      select: { want: true, trade: true, itemId: true },
     }),
   ]);
   const { myWants, myTrades } = splitMyMarks(myMarks);
@@ -344,14 +348,15 @@ async function getCounterpartMarks(
   const marks = await prisma.userItem.findMany({
     where: {
       userId: { in: [...new Set(pairs.map((p) => p.userId))] },
-      status: { in: ["want", "trade"] },
+      OR: [{ want: true }, { trade: true }],
       item: {
         collectionId: { in: [...new Set(pairs.map((p) => p.collectionId))] },
       },
     },
     select: {
       userId: true,
-      status: true,
+      want: true,
+      trade: true,
       item: {
         select: {
           id: true,
@@ -374,8 +379,9 @@ async function getCounterpartMarks(
       entry = { wants: [], trades: [] };
       result.set(key, entry);
     }
-    if (m.status === "want") entry.wants.push(itemInfo(m));
-    else entry.trades.push(itemInfo(m));
+    // Флаги независимы: один предмет может быть и «Ищу», и «Меняю»
+    if (m.want) entry.wants.push(itemInfo(m));
+    if (m.trade) entry.trades.push(itemInfo(m));
   }
   return result;
 }
@@ -420,11 +426,12 @@ export async function getExchangeCards(
     prisma.userItem.findMany({
       where: {
         userId,
-        status: { in: ["want", "trade"] },
+        OR: [{ want: true }, { trade: true }],
         item: { collectionId: { in: collectionIds } },
       },
       select: {
-        status: true,
+        want: true,
+        trade: true,
         itemId: true,
         item: { select: { collectionId: true } },
       },
@@ -432,7 +439,7 @@ export async function getExchangeCards(
   ]);
   const myMarksByCollection = new Map<
     string,
-    { status: string; itemId: string }[]
+    { want: boolean; trade: boolean; itemId: string }[]
   >();
   for (const m of myMarks) {
     const list = myMarksByCollection.get(m.item.collectionId) ?? [];
@@ -570,7 +577,7 @@ export interface GuestExchangePreview {
 export async function getGuestExchangePreview(): Promise<GuestExchangePreview> {
   const marks = await prisma.userItem.findMany({
     where: {
-      status: "want",
+      want: true,
       user: {
         contactEnc: { not: null },
         nickname: { not: null },

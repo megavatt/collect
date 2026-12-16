@@ -184,7 +184,7 @@ try {
     },
   });
   await prisma.userItem.create({
-    data: { userId: guestPartner.id, itemId: item.id, status: "want" },
+    data: { userId: guestPartner.id, itemId: item.id, want: true },
   });
 
   const preview = await getGuestExchangePreview();

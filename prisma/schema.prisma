@@ -85,14 +85,18 @@ model UserCollection {
   @@unique([userId, collectionId])
 }
 
-// Отметка предмета: have («Есть») | trade («Меняю») | want («Ищу»)
+// Отметки предмета — независимые флаги: have («Есть», в моей коллекции),
+// trade («Меняю», есть экземпляр на обмен, не обязательно для себя),
+// want («Ищу», хочу получить). Запись без включённых флагов удаляется
 model UserItem {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   itemId    String
   item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  status    String
+  have      Boolean  @default(false)
+  trade     Boolean  @default(false)
+  want      Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

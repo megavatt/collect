@@ -53,17 +53,17 @@ try {
   // A (наблюдатель): меняет i0,i1; ищет i2; i3 просто «Есть».
   await prisma.userItem.createMany({
     data: [
-      { userId: userB.id, itemId: i0.id, status: "want" },
-      { userId: userB.id, itemId: i3.id, status: "want" },
-      { userId: userB.id, itemId: i2.id, status: "trade" },
-      { userId: userC.id, itemId: i0.id, status: "want" },
-      { userId: userC.id, itemId: i1.id, status: "want" },
-      { userId: userC.id, itemId: i2.id, status: "trade" },
-      { userId: userD.id, itemId: i2.id, status: "want" },
-      { userId: userA.id, itemId: i0.id, status: "trade" },
-      { userId: userA.id, itemId: i1.id, status: "trade" },
-      { userId: userA.id, itemId: i2.id, status: "want" },
-      { userId: userA.id, itemId: i3.id, status: "have" },
+      { userId: userB.id, itemId: i0.id, want: true },
+      { userId: userB.id, itemId: i3.id, want: true },
+      { userId: userB.id, itemId: i2.id, trade: true },
+      { userId: userC.id, itemId: i0.id, want: true },
+      { userId: userC.id, itemId: i1.id, want: true },
+      { userId: userC.id, itemId: i2.id, trade: true },
+      { userId: userD.id, itemId: i2.id, want: true },
+      { userId: userA.id, itemId: i0.id, trade: true },
+      { userId: userA.id, itemId: i1.id, trade: true },
+      { userId: userA.id, itemId: i2.id, want: true },
+      { userId: userA.id, itemId: i3.id, have: true },
     ],
   });
 

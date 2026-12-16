@@ -53,11 +53,11 @@ try {
   async function mark(
     itemId: string,
     userIdxs: number[],
-    status: "want" | "have" | "trade"
+    flags: { have?: boolean; trade?: boolean; want?: boolean }
   ) {
     for (const i of userIdxs) {
       await prisma.userItem.create({
-        data: { itemId, userId: users[i].id, status },
+        data: { itemId, userId: users[i].id, ...flags },
       });
     }
   }
@@ -72,27 +72,27 @@ try {
   // E: 5 ищут / 0 есть → индекс 5, но лимит 2 отсекает третий
   const main = await makeCollection("main", 12);
   const [a, b, c, d, e] = main.items;
-  await mark(a.id, range(0, 6), "want");
-  await mark(b.id, range(0, 5), "want");
-  await mark(c.id, range(0, 5), "want");
-  await mark(c.id, range(6, 11), "have");
-  await mark(d.id, range(0, 3), "want");
-  await mark(e.id, range(7, 11), "want");
+  await mark(a.id, range(0, 6), { want: true });
+  await mark(b.id, range(0, 5), { want: true });
+  await mark(c.id, range(0, 5), { want: true });
+  await mark(c.id, range(6, 11), { have: true });
+  await mark(d.id, range(0, 3), { want: true });
+  await mark(e.id, range(7, 11), { want: true });
 
   const rareMain = await getRareItemIds(main.id, main.items.length);
   assert.deepEqual(rareMain, [a.id, b.id], "ожидались A и B по индексу");
 
   // Защита от малых выборок: 9 участников < 10, хотя предмет ищут 5
   const guard = await makeCollection("guard", 6);
-  await mark(guard.items[0].id, range(0, 4), "want");
-  await mark(guard.items[1].id, range(5, 8), "have");
+  await mark(guard.items[0].id, range(0, 4), { want: true });
+  await mark(guard.items[1].id, range(5, 8), { have: true });
   const rareGuard = await getRareItemIds(guard.id, guard.items.length);
   assert.deepEqual(rareGuard, [], "при 9 участниках плашек быть не должно");
 
   // Минимальный лимит: 4 предмета → max(1, 0) = 1 плашка, побеждает больший индекс
   const cap = await makeCollection("cap", 4);
-  await mark(cap.items[0].id, range(0, 5), "want");
-  await mark(cap.items[1].id, range(6, 10), "want");
+  await mark(cap.items[0].id, range(0, 5), { want: true });
+  await mark(cap.items[1].id, range(6, 10), { want: true });
   const rareCap = await getRareItemIds(cap.id, cap.items.length);
   assert.deepEqual(rareCap, [cap.items[0].id], "для 4 предметов — одна плашка");
 

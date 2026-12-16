@@ -22,19 +22,20 @@ interface Props {
 
 function MarkButtons({ itemId, large }: { itemId: string; large?: boolean }) {
   const { marks, toggleItemMark } = useCollectionMarks();
+  const flags = marks[itemId];
   return (
     <div
       className={`item-mark-row${large ? " item-mark-row-large" : ""}`}
       role="group"
-      aria-label="Отметка предмета"
+      aria-label="Отметки предмета"
     >
       {ITEM_MARK_IDS.map((id) => (
         <button
           key={id}
           type="button"
-          className={`mark-btn${marks[itemId] === id ? ` active-${id}` : ""}`}
+          className={`mark-btn${flags?.[id] ? ` active-${id}` : ""}`}
           onClick={() => toggleItemMark(itemId, id)}
-          aria-pressed={marks[itemId] === id}
+          aria-pressed={!!flags?.[id]}
           title={ITEM_MARKS[id].title}
         >
           <i className={`bi ${ITEM_MARKS[id].icon}`} />
@@ -180,6 +181,11 @@ export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
               </h3>
               <p className="mb-0 text-secondary">{active.description}</p>
               <MarkButtons itemId={active.id} large />
+              <p className="small text-secondary mt-2 mb-0">
+                Отметки независимы и могут сочетаться: «Есть» — предмет в
+                вашей коллекции, «Меняю» — есть экземпляр на обмен (не
+                обязательно для себя), «Ищу» — хотите получить.
+              </p>
             </div>
           </div>
         </div>

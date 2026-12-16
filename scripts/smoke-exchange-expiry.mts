@@ -51,8 +51,8 @@ try {
   const [userA, userB] = await Promise.all([mkUser("a"), mkUser("b")]);
   await prisma.userItem.createMany({
     data: [
-      { userId: userB.id, itemId: col1.items[0].id, status: "want" },
-      { userId: userB.id, itemId: col2.items[0].id, status: "want" },
+      { userId: userB.id, itemId: col1.items[0].id, want: true },
+      { userId: userB.id, itemId: col2.items[0].id, want: true },
     ],
   });
 

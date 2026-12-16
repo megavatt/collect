@@ -1,14 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import {
-  isItemMark,
   isTrackStatus,
-  type ItemMark,
+  type ItemFlags,
   type TrackStatus,
 } from "@/lib/marks";
 
 export interface CollectionCollectState {
   status: TrackStatus | null;
-  marks: Record<string, ItemMark>;
+  marks: Record<string, ItemFlags>;
 }
 
 export async function getCollectionCollectState(
@@ -22,12 +21,16 @@ export async function getCollectionCollectState(
     }),
     prisma.userItem.findMany({
       where: { userId, item: { collectionId } },
-      select: { itemId: true, status: true },
+      select: { itemId: true, have: true, trade: true, want: true },
     }),
   ]);
-  const marks: Record<string, ItemMark> = {};
+  const marks: Record<string, ItemFlags> = {};
   for (const m of itemMarks) {
-    if (isItemMark(m.status)) marks[m.itemId] = m.status;
+    const flags: ItemFlags = {};
+    if (m.have) flags.have = true;
+    if (m.trade) flags.trade = true;
+    if (m.want) flags.want = true;
+    if (Object.keys(flags).length > 0) marks[m.itemId] = flags;
   }
   return {
     status: track && isTrackStatus(track.status) ? track.status : null,
@@ -50,7 +53,7 @@ export async function getProgressMap(
       select: { collectionId: true, status: true },
     }),
     prisma.userItem.findMany({
-      where: { userId, status: { in: ["have", "trade"] } },
+      where: { userId, have: true },
       select: { item: { select: { collectionId: true } } },
     }),
   ]);
@@ -83,7 +86,8 @@ export async function getCollectingCounts(): Promise<Record<string, number>> {
   return counts;
 }
 
-// Редкость предмета: индекс спроса/предложения = ищут / (есть + меняю + 1).
+// Редкость предмета: индекс спроса/предложения = ищут / (есть или меняю + 1).
+// Предложение — существует экземпляр: «Есть» или «Меняю» (в т.ч. дубликат).
 // Минимум участников отсекает малые выборки («1 из 3»), минимум ищущих —
 // единичные отметки; «+1» сглаживает деление на ноль.
 const RARITY_MIN_INDEX = 3;
@@ -98,7 +102,7 @@ export async function getRareItemIds(
 ): Promise<string[]> {
   const marks = await prisma.userItem.findMany({
     where: { item: { collectionId } },
-    select: { itemId: true, userId: true, status: true },
+    select: { itemId: true, userId: true, have: true, trade: true, want: true },
   });
   const users = new Set(marks.map((m) => m.userId));
   if (users.size < RARITY_MIN_USERS) return [];
@@ -106,8 +110,8 @@ export async function getRareItemIds(
   const stats = new Map<string, { want: number; supply: number }>();
   for (const m of marks) {
     const s = stats.get(m.itemId) ?? { want: 0, supply: 0 };
-    if (m.status === "want") s.want += 1;
-    else if (m.status === "have" || m.status === "trade") s.supply += 1;
+    if (m.want) s.want += 1;
+    if (m.have || m.trade) s.supply += 1;
     stats.set(m.itemId, s);
   }
 
@@ -151,7 +155,7 @@ export async function getMyCollections(
     orderBy: { updatedAt: "desc" },
   });
   const marks = await prisma.userItem.findMany({
-    where: { userId, status: { in: ["have", "trade"] } },
+    where: { userId, have: true },
     select: { item: { select: { collectionId: true } } },
   });
   const collected: Record<string, number> = {};

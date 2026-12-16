@@ -1,9 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import {
-  isItemMark,
   isTrackStatus,
-  type ItemMark,
+  toItemFlags,
+  type ItemFlags,
   type TrackStatus,
 } from "@/lib/marks";
 
@@ -12,7 +12,7 @@ const MAX_ITEMS = 5000;
 
 interface MergeEntry {
   status?: TrackStatus;
-  items: Record<string, ItemMark>;
+  items: Record<string, ItemFlags>;
 }
 
 // Слияние локальных отметок после входа: профильные отметки важнее,
@@ -34,10 +34,11 @@ export async function POST(req: Request) {
   for (const [collectionId, raw] of Object.entries(collections)) {
     if (!raw || typeof raw !== "object") continue;
     const { status, items } = raw as Partial<MergeEntry>;
-    const validItems: Record<string, ItemMark> = {};
+    const validItems: Record<string, ItemFlags> = {};
     if (items && typeof items === "object") {
-      for (const [itemId, mark] of Object.entries(items)) {
-        if (isItemMark(mark)) validItems[itemId] = mark;
+      for (const [itemId, rawFlags] of Object.entries(items)) {
+        const flags = toItemFlags(rawFlags);
+        if (flags) validItems[itemId] = flags;
       }
     }
     const entry: MergeEntry = {
@@ -82,12 +83,12 @@ export async function POST(req: Request) {
         })
       );
     }
-    for (const [itemId, mark] of Object.entries(entry.items)) {
+    for (const [itemId, flags] of Object.entries(entry.items)) {
       if (itemCollection.get(itemId) !== collectionId) continue;
       ops.push(
         prisma.userItem.upsert({
           where: { userId_itemId: { userId: user.id, itemId } },
-          create: { userId: user.id, itemId, status: mark },
+          create: { userId: user.id, itemId, ...flags },
           update: {},
         })
       );

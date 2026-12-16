@@ -14,6 +14,7 @@ import {
   isTrackStatus,
   setLocalCollection,
   subscribeMarks,
+  type ItemFlags,
   type ItemMark,
   type TrackStatus,
 } from "@/lib/marks";
@@ -21,7 +22,7 @@ import {
 interface MarksContextValue {
   loggedIn: boolean;
   status: TrackStatus | null;
-  marks: Record<string, ItemMark>;
+  marks: Record<string, ItemFlags>;
   error: string | null;
   setTrackStatus: (next: TrackStatus | null) => void;
   toggleItemMark: (itemId: string, mark: ItemMark) => void;
@@ -37,14 +38,14 @@ export function useCollectionMarks(): MarksContextValue {
   return ctx;
 }
 
-const NO_MARKS: Record<string, ItemMark> = {};
+const NO_MARKS: Record<string, ItemFlags> = {};
 
 interface Props {
   collectionId: string;
   slug: string;
   loggedIn: boolean;
   initialStatus: TrackStatus | null;
-  initialMarks: Record<string, ItemMark>;
+  initialMarks: Record<string, ItemFlags>;
   children: ReactNode;
 }
 
@@ -64,7 +65,7 @@ export default function MarksProvider({
   const [serverStatus, setServerStatus] =
     useState<TrackStatus | null>(initialStatus);
   const [serverMarks, setServerMarks] =
-    useState<Record<string, ItemMark>>(initialMarks);
+    useState<Record<string, ItemFlags>>(initialMarks);
   const [error, setError] = useState<string | null>(null);
 
   const localEntry = loggedIn ? undefined : localMarks[collectionId];
@@ -74,7 +75,7 @@ export default function MarksProvider({
   const persist = useCallback(
     async (
       url: string,
-      body: { status: string },
+      body: Record<string, unknown>,
       revert: () => void
     ): Promise<Record<string, unknown> | null> => {
       setError(null);
@@ -120,18 +121,21 @@ export default function MarksProvider({
 
   const toggleItemMark = useCallback(
     (itemId: string, mark: ItemMark) => {
+      // Флаги независимы: клик переключает только свой, остальные остаются
+      const current = marks[itemId] ?? {};
+      const on = !current[mark];
+      const nextFlags: ItemFlags = { ...current };
+      if (on) nextFlags[mark] = true;
+      else delete nextFlags[mark];
       const next = { ...marks };
-      if (next[itemId] === mark) {
-        delete next[itemId];
-      } else {
-        next[itemId] = mark;
-      }
+      if (Object.keys(nextFlags).length === 0) delete next[itemId];
+      else next[itemId] = nextFlags;
       if (loggedIn) {
         const prev = serverMarks;
         setServerMarks(next);
         void persist(
           `/api/items/${itemId}/mark`,
-          { status: next[itemId] ?? "none" },
+          { mark, on },
           () => setServerMarks(prev)
         ).then((data) => {
           // Сервер мог автоматически включить «Собираю» — заполняем пустой статус
@@ -143,7 +147,7 @@ export default function MarksProvider({
       } else {
         // «Ищу»/«Меняю» автоматически включают «Собираю», если статус ещё не выбран
         const nextStatus =
-          !status && (next[itemId] === "want" || next[itemId] === "trade")
+          !status && on && (mark === "want" || mark === "trade")
             ? "collecting"
             : status;
         setLocalCollection(collectionId, {

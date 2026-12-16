@@ -51,8 +51,8 @@ try {
 
   await prisma.userItem.createMany({
     data: [
-      { userId: userB.id, itemId: collection.items[0].id, status: "want" },
-      { userId: userB.id, itemId: collection.items[1].id, status: "trade" },
+      { userId: userB.id, itemId: collection.items[0].id, want: true },
+      { userId: userB.id, itemId: collection.items[1].id, trade: true },
     ],
   });
 
