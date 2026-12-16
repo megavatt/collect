@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { deliveryLabels } from "@/lib/delivery";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Пользователи — Админка — Собирушка",
@@ -30,6 +30,7 @@ export default async function AdminUsersPage() {
                   <th>Вход</th>
                   <th>Доставка</th>
                   <th>Регистрация</th>
+                  <th>Был на сайте</th>
                 </tr>
               </thead>
               <tbody>
@@ -65,6 +66,9 @@ export default async function AdminUsersPage() {
                     </td>
                     <td className="text-secondary">
                       {formatDate(user.createdAt)}
+                    </td>
+                    <td className="text-secondary">
+                      {user.lastSeenAt ? formatDateTime(user.lastSeenAt) : "—"}
                     </td>
                   </tr>
                 ))}

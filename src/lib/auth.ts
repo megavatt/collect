@@ -7,6 +7,7 @@ export const SESSION_COOKIE = "collect_session";
 export const VK_STATE_COOKIE = "collect_vk_state";
 
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
+const LAST_SEEN_THROTTLE_MS = 5 * 60 * 1000;
 
 export function authSecret(): string {
   return process.env.AUTH_SECRET || "";
@@ -42,7 +43,21 @@ export async function getSessionUser(): Promise<User | null> {
   if (!token) return null;
   const userId = verifySessionToken(token);
   if (!userId) return null;
-  return prisma.user.findUnique({ where: { id: userId } });
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (user) await touchLastSeen(user);
+  return user;
+}
+
+export async function touchLastSeen(user: User): Promise<void> {
+  if (
+    !user.lastSeenAt ||
+    Date.now() - user.lastSeenAt.getTime() > LAST_SEEN_THROTTLE_MS
+  ) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastSeenAt: new Date() },
+    });
+  }
 }
 
 export async function setSessionCookie(userId: string): Promise<void> {

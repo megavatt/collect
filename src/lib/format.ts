@@ -26,6 +26,18 @@ export function formatDate(value: Date | string): string {
   return dateFmt.format(new Date(value));
 }
 
+const dateTimeFmt = new Intl.DateTimeFormat("ru-RU", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+export function formatDateTime(value: Date | string): string {
+  return dateTimeFmt.format(new Date(value));
+}
+
 export function formatDateRange(
   start: Date | string,
   end: Date | string | null

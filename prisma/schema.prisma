@@ -55,6 +55,8 @@ model User {
   // открывается только участнику принятого обмена на 3 дня
   contactEnc       String?
   isAdmin          Boolean          @default(false)
+  // Последний визит на сайт; обновляется в getSessionUser не чаще раза в 5 минут
+  lastSeenAt       DateTime?
   trackedCollections UserCollection[]
   itemMarks        UserItem[]
   exchangesFrom    Exchange[]       @relation("ExchangeFrom")
