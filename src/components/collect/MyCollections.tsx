@@ -8,7 +8,7 @@ export default function MyCollections({
   entries: MyCollectionEntry[];
 }) {
   return (
-    <section className="mt-4">
+    <section className="mt-4" id="my-collections">
       <h2 className="h4 mb-3">
         <i className="bi bi-collection me-2" />
         Мои коллекции

@@ -88,12 +88,12 @@ export default async function ExchangesPage({
           <div className="alert exchange-alert d-flex align-items-start gap-2">
             <i className="bi bi-info-circle mt-1" />
             <span>
-              Чтобы предлагать обмен, заполните контакт «Как со мной связаться»
-              в{" "}
+              Заполните контакт «Как со мной связаться» в{" "}
               <Link href="/profile" className="alert-link">
                 кабинете
               </Link>
-              . Без контакта обмен невозможен.
+              : без него вы не видны другим участникам и не можете предлагать
+              обмен.
             </span>
           </div>
         )}

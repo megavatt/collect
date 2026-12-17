@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import ProfileForm from "@/components/ProfileForm";
+import ProfileReadiness from "@/components/ProfileReadiness";
 import MyCollections from "@/components/collect/MyCollections";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
 import { getMyCollections } from "@/lib/collect";
 import { decryptContact } from "@/lib/crypto";
 import { parseDeliveryServices } from "@/lib/delivery";
+import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "Личный кабинет — Собирушка",
@@ -17,7 +19,10 @@ export default async function ProfilePage() {
   if (!user) redirect("/login");
   if (!isProfileComplete(user)) redirect("/onboarding");
 
-  const myCollections = await getMyCollections(user.id);
+  const [myCollections, tradeCount] = await Promise.all([
+    getMyCollections(user.id),
+    prisma.userItem.count({ where: { userId: user.id, trade: true } }),
+  ]);
 
   return (
     <div className="container profile-shell">
@@ -25,6 +30,14 @@ export default async function ProfilePage() {
         <i className="bi bi-person-circle me-2" />
         Личный кабинет
       </h1>
+      <ProfileReadiness
+        contact={!!user.contactEnc}
+        delivery={
+          user.delivery && parseDeliveryServices(user.deliveryServices).length > 0
+        }
+        collection={myCollections.length > 0}
+        trade={tradeCount > 0}
+      />
       <ProfileForm
         initial={{
           nickname: user.nickname,
