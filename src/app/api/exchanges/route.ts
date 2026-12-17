@@ -1,9 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
 import {
+  computeOfferSnapshot,
   createNotification,
   findOpenExchangeBetween,
 } from "@/lib/exchanges";
+
+const MAX_MESSAGE_LENGTH = 300;
 
 export async function POST(req: Request) {
   const user = await getSessionUser();
@@ -33,6 +36,14 @@ export async function POST(req: Request) {
   if (toUserId === user.id) {
     return Response.json(
       { error: "Нельзя предлагать обмен самому себе" },
+      { status: 400 }
+    );
+  }
+  const message =
+    typeof body?.message === "string" ? body.message.trim() : "";
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    return Response.json(
+      { error: `Сообщение слишком длинное (до ${MAX_MESSAGE_LENGTH} символов)` },
       { status: 400 }
     );
   }
@@ -71,8 +82,16 @@ export async function POST(req: Request) {
     return Response.json({ error }, { status: 409 });
   }
 
+  const snapshot = await computeOfferSnapshot(user.id, toUserId, collectionId);
   const exchange = await prisma.exchange.create({
-    data: { collectionId, fromUserId: user.id, toUserId },
+    data: {
+      collectionId,
+      fromUserId: user.id,
+      toUserId,
+      message: message || null,
+      offerGive: snapshot.give.length > 0 ? JSON.stringify(snapshot.give) : null,
+      offerGet: snapshot.get.length > 0 ? JSON.stringify(snapshot.get) : null,
+    },
   });
   await createNotification(
     toUserId,

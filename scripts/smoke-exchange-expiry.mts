@@ -1,4 +1,4 @@
-// Смоук-тест автоистечения предложений обмена без ответа через 3 дня
+// Смоук-тест автоистечения предложений обмена без ответа через 7 дней
 // на копии prisma/dev.db (данные пользователя не трогаются).
 // Запуск: npx tsx --env-file=.env scripts/smoke-exchange-expiry.mts
 import assert from "node:assert/strict";
@@ -34,8 +34,8 @@ try {
     },
   });
   const usable = candidates.filter((c) => c._count.items >= 1);
-  assert.ok(usable.length >= 3, "нужны 3 коллекции с предметами без отметок");
-  const [col1, col2, col3] = usable;
+  assert.ok(usable.length >= 4, "нужны 4 коллекции с предметами без отметок");
+  const [col1, col2, col3, col4] = usable;
 
   const stamp = Date.now();
   const mkUser = (tag: string) =>
@@ -53,18 +53,28 @@ try {
     data: [
       { userId: userB.id, itemId: col1.items[0].id, want: true },
       { userId: userB.id, itemId: col2.items[0].id, want: true },
+      { userId: userB.id, itemId: col4.items[0].id, want: true },
     ],
   });
 
   const base = { fromUserId: userA.id, toUserId: userB.id };
   const now = Date.now();
   const day = 24 * 60 * 60 * 1000;
-  // Истёкшее без ответа предложение (4 дня), свежее предложение (1 час)
-  // и принятый обмен с закрытым окном контакта (принят 3.5 дня назад)
+  // Истёкшее без ответа предложение (8 дней), предложение 4-дневной давности
+  // (ещё активно: окно 7 дней), свежее предложение (1 час) и принятый обмен
+  // с закрытым окном контакта (принят 3.5 дня назад, окно контакта 3 дня)
   const oldPending = await prisma.exchange.create({
     data: {
       ...base,
       collectionId: col1.id,
+      status: "pending",
+      createdAt: new Date(now - 8 * day),
+    },
+  });
+  const midPending = await prisma.exchange.create({
+    data: {
+      ...base,
+      collectionId: col4.id,
       status: "pending",
       createdAt: new Date(now - 4 * day),
     },
@@ -87,22 +97,23 @@ try {
     },
   });
 
-  // Истёкшее предложение исчезает из входящих/исходящих, свежее остаётся
+  // Истёкшее предложение исчезает из входящих/исходящих, остальные остаются
+  // (сортировка pending по createdAt desc: свежее, затем 4-дневной давности)
   const incoming = await getExchangeCards(userB.id, "incoming");
   assert.deepEqual(
     incoming.map((c) => c.id),
-    [freshPending.id],
-    "во входящих только свежее предложение"
+    [freshPending.id, midPending.id],
+    "во входящих свежее и 4-дневной давности, истёкшего нет"
   );
   const outgoing = await getExchangeCards(userA.id, "outgoing");
   assert.deepEqual(
     outgoing.map((c) => c.id),
-    [freshPending.id],
-    "в исходящих только свежее предложение"
+    [freshPending.id, midPending.id],
+    "в исходящих свежее и 4-дневной давности, истёкшего нет"
   );
   assert.equal(
     await getIncomingPendingCount(userB.id),
-    1,
+    2,
     "счётчик входящих не считает истёкшее"
   );
 
@@ -115,13 +126,18 @@ try {
   const open = await findOpenExchangeBetween(userA.id, userB.id, col2.id);
   assert.equal(open?.id, freshPending.id, "свежее предложение блокирует");
   assert.equal(
+    (await findOpenExchangeBetween(userA.id, userB.id, col4.id))?.id,
+    midPending.id,
+    "4-дневной давности предложение ещё активно (окно 7 дней)"
+  );
+  assert.equal(
     await findOpenExchangeBetween(userA.id, userB.id, col3.id),
     null,
     "принятый с закрытым окном не блокирует"
   );
 
   // Архив: истёкшее без ответа и принятый с закрытым окном, сортировка
-  // по дате события (принят 3.5 дня назад — выше, чем создан 4 дня назад)
+  // по дате события (принят 3.5 дня назад — выше, чем создан 8 дней назад)
   const archiveA = await getArchivedExchanges(userA.id);
   assert.deepEqual(
     archiveA.map((a) => a.id),
@@ -133,7 +149,7 @@ try {
   assert.equal(archivedPending.acceptedAt, null);
   assert.equal(archivedPending.completed, false);
   assert.equal(archivedPending.direction, "outgoing");
-  assert.equal(archivedPending.createdAt.getTime(), now - 4 * day);
+  assert.equal(archivedPending.createdAt.getTime(), now - 8 * day);
   const archivedAccepted = archiveA.find((a) => a.id === oldAccepted.id)!;
   assert.equal(archivedAccepted.unanswered, false);
   assert.ok(archivedAccepted.acceptedAt);
@@ -162,6 +178,12 @@ try {
     "outgoing",
     "свежее предложение видно в подборе"
   );
+  const partners4 = await getPartners(userA.id, col4.id);
+  assert.equal(
+    partners4.find((p) => p.user.id === userB.id)?.exchangeState,
+    "outgoing",
+    "4-дневной давности предложение видно в подборе"
+  );
 
   // Дашборд админа: истёкшее без ответа — «Истёк», свежее — «Ожидает ответа»
   const element = (await AdminExchangesPage()) as unknown as {
@@ -170,6 +192,7 @@ try {
   const byId = new Map(element.props.rows.map((r) => [r.id, r.state]));
   assert.equal(byId.get(oldPending.id), "expired");
   assert.equal(byId.get(freshPending.id), "pending");
+  assert.equal(byId.get(midPending.id), "pending");
   assert.equal(byId.get(oldAccepted.id), "expired");
 
   console.log(

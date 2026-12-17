@@ -129,6 +129,13 @@ model Exchange {
   fromUser        User       @relation("ExchangeFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
   toUserId        String
   toUser          User       @relation("ExchangeTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  // Необязательное сообщение отправителя (≤300 символов) и снимок предложения
+  // на момент отправки: JSON-массивы id предметов, которые отправитель отдаёт
+  // (offerGive) и хочет получить (offerGet). Отметки меняются со временем —
+  // снимок сохраняет, что было предложено изначально
+  message         String?
+  offerGive       String?
+  offerGet        String?
   status          String     @default("pending")
   acceptedAt      DateTime?
   fromConfirmedAt DateTime?

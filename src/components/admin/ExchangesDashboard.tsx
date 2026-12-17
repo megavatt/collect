@@ -296,7 +296,7 @@ function FragmentRow({
             </div>
           )}
           {row.state === "expired" && !row.contactUntil && (
-            <div className="small text-secondary mt-1">без ответа 3 дня</div>
+            <div className="small text-secondary mt-1">без ответа 7 дней</div>
           )}
           {row.state === "completed" && row.completedAt && (
             <div className="small text-secondary mt-1">
@@ -341,7 +341,7 @@ function FragmentRow({
                     <li>Контакт закрылся: {formatDateTime(row.contactUntil)}</li>
                   )}
                   {row.state === "expired" && !row.contactUntil && (
-                    <li>Истёк без ответа через 3 дня</li>
+                    <li>Истёк без ответа через 7 дней</li>
                   )}
                   {row.completedAt && (
                     <li>Состоялся: {formatDateTime(row.completedAt)}</li>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT_WINDOW_MS, type ExchangeCard } from "@/lib/exchanges";
+import { PENDING_WINDOW_MS, type ExchangeCard } from "@/lib/exchanges";
 import { formatDate } from "@/lib/format";
 import ExchangeItems from "@/components/exchanges/ExchangeItems";
 import RespondButtons from "@/components/exchanges/RespondButtons";
@@ -52,7 +52,7 @@ export default function ExchangeCardView({
             <i className="bi bi-hourglass-split me-1" />
             Без ответа предложение истечёт{" "}
             {formatDate(
-              new Date(card.createdAt.getTime() + CONTACT_WINDOW_MS)
+              new Date(card.createdAt.getTime() + PENDING_WINDOW_MS)
             )}{" "}
             и уйдёт в архив
           </div>
@@ -86,6 +86,45 @@ export default function ExchangeCardView({
             </div>
           </div>
         </div>
+        {card.message && (
+          <div className="exchange-message mb-2">
+            <div className="exchange-message-label">
+              <i className="bi bi-chat-left-text me-1" />
+              Сообщение
+            </div>
+            <div className="exchange-message-text">{card.message}</div>
+          </div>
+        )}
+        {(card.offerGive.length > 0 || card.offerGet.length > 0) && (
+          <div className="exchange-offer mb-2">
+            <div className="exchange-offer-label">
+              <i className="bi bi-arrow-left-right me-1" />
+              Предложение на момент отправки
+            </div>
+            <div className="exchange-items-grid">
+              <ExchangeItems
+                label={
+                  direction === "incoming"
+                    ? `${counterpart.nickname} отдаёт`
+                    : "Вы отдаёте"
+                }
+                icon="bi-box-arrow-up"
+                items={card.offerGive}
+                emptyText="Нет предметов"
+              />
+              <ExchangeItems
+                label={
+                  direction === "incoming"
+                    ? `${counterpart.nickname} хочет получить`
+                    : "Вы хотите получить"
+                }
+                icon="bi-box-arrow-in-down"
+                items={card.offerGet}
+                emptyText="Нет предметов"
+              />
+            </div>
+          </div>
+        )}
         <div className="exchange-items-grid">
           <ExchangeItems
             label={`${counterpart.nickname} ищет`}

@@ -10,9 +10,10 @@ import {
 
 // Контакт участников принятого обмена открыт 3 дня, потом обмен уходит в архив.
 // Если оба участника подтвердили «Обмен состоялся» (completedAt) — архив сразу.
-// На ответ на предложение тоже даётся 3 дня: без ответа оно истекает и уходит
+// На ответ на предложение даётся 7 дней: без ответа оно истекает и уходит
 // в архив (статус pending не меняется, истечение вычисляется из createdAt)
 export const CONTACT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+export const PENDING_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type ExchangeTab = "find" | "incoming" | "outgoing" | "archive";
 
@@ -75,6 +76,10 @@ export interface ExchangeCard {
   wants: ExchangeItemInfo[];
   trades: ExchangeItemInfo[];
   match: ExchangeMatch;
+  message: string | null;
+  // Снимок предложения на момент отправки: что отправитель отдаёт / хочет получить
+  offerGive: ExchangeItemInfo[];
+  offerGet: ExchangeItemInfo[];
   contact: string | null;
   contactUntil: Date | null;
   createdAt: Date;
@@ -90,7 +95,7 @@ export interface ArchivedExchange {
   counterpart: ExchangePersonInfo;
   acceptedAt: Date | null;
   createdAt: Date;
-  // Предложение осталось без ответа 3 дня и истекло
+  // Предложение осталось без ответа 7 дней и истекло
   unanswered: boolean;
   completed: boolean;
   myConfirmed: boolean;
@@ -109,7 +114,50 @@ export function isContactWindowOpen(acceptedAt: Date | null): boolean {
 }
 
 export function isPendingExpired(createdAt: Date): boolean {
-  return createdAt.getTime() + CONTACT_WINDOW_MS <= Date.now();
+  return createdAt.getTime() + PENDING_WINDOW_MS <= Date.now();
+}
+
+// Снимок предложения на момент отправки: что отправитель может отдать
+// (его «Меняю» ∩ «Ищу» получателя) и хочет получить (его «Ищу» ∩ «Меняю»)
+export async function computeOfferSnapshot(
+  fromUserId: string,
+  toUserId: string,
+  collectionId: string
+): Promise<{ give: string[]; get: string[] }> {
+  const marks = await prisma.userItem.findMany({
+    where: {
+      userId: { in: [fromUserId, toUserId] },
+      OR: [{ want: true }, { trade: true }],
+      item: { collectionId },
+    },
+    select: { userId: true, itemId: true, want: true, trade: true },
+  });
+  const toWants = new Set(
+    marks.filter((m) => m.userId === toUserId && m.want).map((m) => m.itemId)
+  );
+  const toTrades = new Set(
+    marks.filter((m) => m.userId === toUserId && m.trade).map((m) => m.itemId)
+  );
+  return {
+    give: marks
+      .filter((m) => m.userId === fromUserId && m.trade && toWants.has(m.itemId))
+      .map((m) => m.itemId),
+    get: marks
+      .filter((m) => m.userId === fromUserId && m.want && toTrades.has(m.itemId))
+      .map((m) => m.itemId),
+  };
+}
+
+function parseOfferIds(value: string | null): string[] {
+  if (!value) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 const COLLECTION_SELECT = {
@@ -415,7 +463,12 @@ export async function getExchangeCards(
     direction === "incoming" ? e.fromUserId : e.toUserId
   );
   const collectionIds = [...new Set(visible.map((e) => e.collectionId))];
-  const [marks, ratings, myMarks] = await Promise.all([
+  const offerItemIds = new Set<string>();
+  for (const e of visible) {
+    for (const id of parseOfferIds(e.offerGive)) offerItemIds.add(id);
+    for (const id of parseOfferIds(e.offerGet)) offerItemIds.add(id);
+  }
+  const [marks, ratings, myMarks, offerItems] = await Promise.all([
     getCounterpartMarks(
       visible.map((e) => ({
         userId: direction === "incoming" ? e.fromUserId : e.toUserId,
@@ -436,7 +489,19 @@ export async function getExchangeCards(
         item: { select: { collectionId: true } },
       },
     }),
+    offerItemIds.size > 0
+      ? prisma.item.findMany({
+          where: { id: { in: [...offerItemIds] } },
+          select: { id: true, name: true, image: true, position: true },
+        })
+      : Promise.resolve([]),
   ]);
+  const offerItemById = new Map(offerItems.map((it) => [it.id, it]));
+  const offerInfos = (ids: string[]): ExchangeItemInfo[] =>
+    ids
+      .map((id) => offerItemById.get(id))
+      .filter((it): it is NonNullable<typeof it> => !!it)
+      .map((it) => itemInfo({ item: it }));
   const myMarksByCollection = new Map<
     string,
     { want: boolean; trade: boolean; itemId: string }[]
@@ -466,6 +531,9 @@ export async function getExchangeCards(
       wants,
       trades,
       match: matchMarks(wants, trades, myWants, myTrades),
+      message: e.message,
+      offerGive: offerInfos(parseOfferIds(e.offerGive)),
+      offerGet: offerInfos(parseOfferIds(e.offerGet)),
       contact:
         open && counterpart.contactEnc
           ? decryptContact(counterpart.contactEnc)
@@ -491,7 +559,8 @@ export async function getExchangeCards(
 export async function getArchivedExchanges(
   userId: string
 ): Promise<ArchivedExchange[]> {
-  const cutoff = new Date(Date.now() - CONTACT_WINDOW_MS);
+  const contactCutoff = new Date(Date.now() - CONTACT_WINDOW_MS);
+  const pendingCutoff = new Date(Date.now() - PENDING_WINDOW_MS);
   const exchanges = await prisma.exchange.findMany({
     where: {
       OR: [{ fromUserId: userId }, { toUserId: userId }],
@@ -502,10 +571,10 @@ export async function getArchivedExchanges(
               status: "accepted",
               OR: [
                 { completedAt: { not: null } },
-                { acceptedAt: { lt: cutoff } },
+                { acceptedAt: { lt: contactCutoff } },
               ],
             },
-            { status: "pending", createdAt: { lt: cutoff } },
+            { status: "pending", createdAt: { lt: pendingCutoff } },
           ],
         },
       ],
@@ -562,7 +631,7 @@ export async function getIncomingPendingCount(userId: string): Promise<number> {
     where: {
       toUserId: userId,
       status: "pending",
-      createdAt: { gt: new Date(Date.now() - CONTACT_WINDOW_MS) },
+      createdAt: { gt: new Date(Date.now() - PENDING_WINDOW_MS) },
     },
   });
 }

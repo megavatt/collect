@@ -33,7 +33,7 @@ export async function POST(
   }
   if (exchange.status === "pending" && isPendingExpired(exchange.createdAt)) {
     return Response.json(
-      { error: "Предложение истекло: на ответ даётся 3 дня" },
+      { error: "Предложение истекло: на ответ даётся 7 дней" },
       { status: 400 }
     );
   }
