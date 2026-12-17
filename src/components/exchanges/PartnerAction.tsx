@@ -27,6 +27,7 @@ export default function PartnerAction({
         toUserId={user.id}
         compact={compact}
         match={partner.match}
+        partnerName={user.nickname}
       />
     ) : (
       <Link

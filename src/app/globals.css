@@ -426,6 +426,9 @@ a.chain-badge:hover {
   max-height: 92vh;
   overflow-y: auto;
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
+  /* модалка может рендериться внутри ячейки таблицы с nowrap/text-align: end */
+  white-space: normal;
+  text-align: left;
 }
 
 .item-modal img {
@@ -1362,17 +1365,6 @@ a.chain-badge:hover {
   border: 1px dashed #d8cfc0;
   border-radius: 12px;
   padding: 0.6rem 0.9rem;
-}
-
-.exchange-propose-form {
-  background: #f7f3ec;
-  border: 1px solid #e5ddd0;
-  border-radius: 12px;
-  padding: 0.6rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  text-align: left;
 }
 
 .exchange-propose-summary {
