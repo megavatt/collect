@@ -41,6 +41,8 @@ export default function UserRatingBadge({
   const [error, setError] = useState<string | null>(null);
   const [reviews, setReviews] = useState<ReviewInfo[] | null>(null);
 
+  const hasReviews = rating.plus + rating.neutral + rating.minus > 0;
+
   async function show() {
     setOpen(true);
     if (reviews !== null || loading) return;
@@ -60,18 +62,22 @@ export default function UserRatingBadge({
 
   return (
     <>
-      <button
-        type="button"
-        className="user-rating"
-        onClick={show}
-        title={`Отзывы о ${nickname}`}
-      >
-        (<span className="user-rating-plus">+{rating.plus}</span>
-        <span className="user-rating-sep">/</span>
-        <span className="user-rating-neutral">{rating.neutral}</span>
-        <span className="user-rating-sep">/</span>
-        <span className="user-rating-minus">-{rating.minus}</span>)
-      </button>
+      {hasReviews ? (
+        <button
+          type="button"
+          className="user-rating"
+          onClick={show}
+          title={`Отзывы о ${nickname}`}
+        >
+          (<span className="user-rating-plus">+{rating.plus}</span>
+          <span className="user-rating-sep">/</span>
+          <span className="user-rating-neutral">{rating.neutral}</span>
+          <span className="user-rating-sep">/</span>
+          <span className="user-rating-minus">-{rating.minus}</span>)
+        </button>
+      ) : (
+        <span className="user-rating user-rating-empty">нет отзывов</span>
+      )}
       {open && (
         <div
           className="item-modal-overlay"

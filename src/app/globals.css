@@ -1542,6 +1542,16 @@ a.chain-badge:hover {
   background: #e5ddd2;
 }
 
+.user-rating-empty {
+  color: var(--ink-soft);
+  font-weight: 600;
+  cursor: default;
+}
+
+.user-rating-empty:hover {
+  background: #f0ece6;
+}
+
 .user-rating-plus {
   color: #1e7e34;
 }
