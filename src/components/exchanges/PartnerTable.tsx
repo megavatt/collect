@@ -22,8 +22,6 @@ export default function PartnerTable({
         <thead>
           <tr>
             <th className="ex-col-user">Пользователь</th>
-            <th className="ex-col-city">Город</th>
-            <th className="ex-col-delivery">Меняется через</th>
             <th className="ex-col-wants">Ищет</th>
             <th className="ex-col-trades">Меняет</th>
             <th className="ex-col-action">
@@ -67,10 +65,6 @@ export default function PartnerTable({
                     </div>
                   </div>
                 </div>
-              </td>
-              <td className="exchange-table-city">{p.user.city}</td>
-              <td className="exchange-table-delivery">
-                <DeliveryIcons services={p.user.deliveryServices} />
               </td>
               <td>
                 {p.wants.length === 0 ? (
