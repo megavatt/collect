@@ -23,6 +23,16 @@ export interface PublicProfileStats {
   collections: MyCollectionEntry[];
 }
 
+// Next 16 отдаёт params динамического сегмента в percent-encoding —
+// кириллические ники нужно декодировать самим; битые последовательности — 404
+export function decodeNicknameParam(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+}
+
 // Никнеймы уникальны без учёта регистра (проверка в API профиля),
 // поэтому поиск по адресу /u/никнейм тоже регистронезависимый
 export async function findUserByNickname(

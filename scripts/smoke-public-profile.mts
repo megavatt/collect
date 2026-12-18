@@ -10,9 +10,11 @@ copyFileSync(resolve(root, "prisma", "dev.db"), scratch);
 process.env.DATABASE_URL = "file:./smoke-public-profile.db";
 
 const { prisma } = await import("../src/lib/prisma");
-const { findUserByNickname, getPublicProfileStats } = await import(
-  "../src/lib/public-profile"
-);
+const {
+  decodeNicknameParam,
+  findUserByNickname,
+  getPublicProfileStats,
+} = await import("../src/lib/public-profile");
 const { parseProfileBody } = await import("../src/lib/profile-input");
 
 try {
@@ -26,7 +28,7 @@ try {
     data: {
       provider: "smoke",
       providerId: `a-${stamp}`,
-      nickname: `smoke-pub-a-${stamp}`,
+      nickname: `Собиратель-${stamp}`,
       city: "Москва",
       publicProfile: true,
     },
@@ -46,6 +48,18 @@ try {
   const byCase = await findUserByNickname(userA.nickname!.toUpperCase());
   assert.equal(byCase?.id, userA.id, "поиск без учёта регистра");
   assert.equal(await findUserByNickname(`нет-такого-${stamp}`), null);
+
+  // Кириллический ник в URL: params приходит в percent-encoding
+  assert.equal(
+    decodeNicknameParam(encodeURIComponent(userA.nickname!)),
+    userA.nickname,
+    "декодирование кириллического ника"
+  );
+  assert.equal(decodeNicknameParam("%E0%A4%A"), null, "битая последовательность");
+  const byDecoded = await findUserByNickname(
+    decodeNicknameParam(encodeURIComponent(userA.nickname!))!
+  );
+  assert.equal(byDecoded?.id, userA.id, "кириллический ник находится после декодирования");
 
   // Тумблер: по умолчанию выключен, парсится только явное true
   assert.equal(userB.publicProfile, false, "по умолчанию профиль закрыт");

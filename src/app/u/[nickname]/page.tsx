@@ -3,17 +3,20 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
 import {
+  decodeNicknameParam,
   findUserByNickname,
   getPublicProfileStats,
 } from "@/lib/public-profile";
 import { formatDate, itemsWord } from "@/lib/format";
+import UserRatingBadge from "@/components/exchanges/UserRatingBadge";
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ nickname: string }>;
 }): Promise<Metadata> {
-  const { nickname } = await params;
+  const { nickname: raw } = await params;
+  const nickname = decodeNicknameParam(raw) ?? raw;
   return {
     title: `${nickname} — профиль коллекционера — Собирушка`,
     robots: { index: false, follow: false },
@@ -41,7 +44,9 @@ export default async function PublicProfilePage({
   if (!viewer) redirect("/login");
   if (!isProfileComplete(viewer)) redirect("/onboarding");
 
-  const { nickname } = await params;
+  const { nickname: raw } = await params;
+  const nickname = decodeNicknameParam(raw);
+  if (!nickname) notFound();
   const user = await findUserByNickname(nickname);
   if (!user || !user.nickname) notFound();
   const isSelf = viewer.id === user.id;
@@ -119,16 +124,11 @@ export default async function PublicProfilePage({
                 </span>
               )}
               <span>На сайте с {formatDate(user.createdAt)}</span>
-              <span className="user-rating" title="Рейтинг по отзывам">
-                (<span className="user-rating-plus">+{stats.rating.plus}</span>
-                <span className="user-rating-sep">/</span>
-                <span className="user-rating-neutral">
-                  {stats.rating.neutral}
-                </span>
-                <span className="user-rating-sep">/</span>
-                <span className="user-rating-minus">-{stats.rating.minus}</span>
-                )
-              </span>
+              <UserRatingBadge
+                userId={user.id}
+                nickname={user.nickname}
+                rating={stats.rating}
+              />
             </div>
             <div className="public-profile-exchanges mt-2">
               <i className="bi bi-arrow-left-right me-1" />
