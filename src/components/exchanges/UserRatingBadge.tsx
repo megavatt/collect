@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { UserRatingCounts } from "@/lib/reviews";
 import { formatDate } from "@/lib/format";
 
@@ -114,9 +115,16 @@ export default function UserRatingBadge({
                           className={`bi ${reviewIcon(r.value)} user-review-icon`}
                           title={reviewLabel(r.value)}
                         />
-                        <span className="fw-semibold">
-                          {r.author.nickname ?? "Пользователь"}
-                        </span>
+                        {r.author.nickname ? (
+                          <Link
+                            href={`/u/${encodeURIComponent(r.author.nickname)}`}
+                            className="fw-semibold partner-nickname-link"
+                          >
+                            {r.author.nickname}
+                          </Link>
+                        ) : (
+                          <span className="fw-semibold">Пользователь</span>
+                        )}
                         <span className="meta-line">
                           {formatDate(r.createdAt)}
                         </span>

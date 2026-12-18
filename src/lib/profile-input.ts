@@ -9,6 +9,7 @@ export interface ProfileInput extends OnboardingInput {
   delivery: boolean;
   deliveryServices: string[];
   contact: string;
+  publicProfile: boolean;
 }
 
 type ParseResult<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -86,6 +87,7 @@ export function parseProfileBody(body: unknown): ParseResult<ProfileInput> {
       delivery,
       deliveryServices: delivery ? services : [],
       contact,
+      publicProfile: b.publicProfile === true,
     },
   };
 }

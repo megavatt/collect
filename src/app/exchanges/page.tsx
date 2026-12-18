@@ -229,7 +229,13 @@ export default async function ExchangesPage({
                   </div>
                   <div className="meta-line mt-1 d-flex align-items-center gap-2 flex-wrap">
                     <span>
-                      Обмен с {a.counterpart.nickname}
+                      Обмен с{" "}
+                      <Link
+                        href={`/u/${encodeURIComponent(a.counterpart.nickname)}`}
+                        className="partner-nickname-link"
+                      >
+                        {a.counterpart.nickname}
+                      </Link>
                       {a.counterpart.city ? ` (${a.counterpart.city})` : ""} ·{" "}
                       {a.acceptedAt
                         ? `принят ${formatDate(a.acceptedAt)}`

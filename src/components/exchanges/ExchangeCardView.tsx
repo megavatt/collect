@@ -66,7 +66,12 @@ export default function ExchangeCardView({
           )}
           <div className="min-w-0">
             <div className="d-flex align-items-center gap-2">
-              <span className="partner-nickname">{counterpart.nickname}</span>
+              <Link
+                href={`/u/${encodeURIComponent(counterpart.nickname)}`}
+                className="partner-nickname partner-nickname-link"
+              >
+                {counterpart.nickname}
+              </Link>
               <UserRatingBadge
                 userId={counterpart.id}
                 nickname={counterpart.nickname}

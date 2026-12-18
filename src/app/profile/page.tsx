@@ -48,6 +48,7 @@ export default async function ProfilePage() {
           contact: user.contactEnc
             ? decryptContact(user.contactEnc) ?? ""
             : "",
+          publicProfile: user.publicProfile,
           provider: user.provider,
         }}
       />

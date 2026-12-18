@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CitySelect from "@/components/CitySelect";
 import { DELIVERY_SERVICES, DELIVERY_SERVICE_IDS } from "@/lib/delivery";
@@ -14,6 +15,7 @@ export interface ProfileData {
   delivery: boolean;
   deliveryServices: string[];
   contact: string;
+  publicProfile: boolean;
   provider: string;
 }
 
@@ -27,6 +29,7 @@ export default function ProfileForm({ initial }: { initial: ProfileData }) {
   const [delivery, setDelivery] = useState(initial.delivery);
   const [services, setServices] = useState<string[]>(initial.deliveryServices);
   const [contact, setContact] = useState(initial.contact);
+  const [publicProfile, setPublicProfile] = useState(initial.publicProfile);
 
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -80,6 +83,7 @@ export default function ProfileForm({ initial }: { initial: ProfileData }) {
         delivery,
         deliveryServices: services,
         contact,
+        publicProfile,
       }),
     });
     if (res.ok) {
@@ -214,6 +218,36 @@ export default function ProfileForm({ initial }: { initial: ProfileData }) {
               <i className="bi bi-lock me-1" />
               Видно только вам
             </div>
+          </div>
+
+          <div className="form-check form-switch mb-2">
+            <input
+              id="public-profile"
+              type="checkbox"
+              className="form-check-input"
+              checked={publicProfile}
+              onChange={(e) => setPublicProfile(e.target.checked)}
+            />
+            <label
+              htmlFor="public-profile"
+              className="form-check-label fw-semibold"
+            >
+              Публичный профиль
+            </label>
+          </div>
+          <div className="form-text mb-3">
+            Показывать другим вошедшим участникам вашу страницу профиля:
+            город, число завершённых обменов, отзывы и коллекции
+            «Собираю/Собрал». Контакт не показывается никогда. Выключив
+            тумблер, вы сразу закрываете профиль.
+            {publicProfile && nickname.trim().length >= 3 && (
+              <>
+                {" "}
+                <Link href={`/u/${encodeURIComponent(nickname.trim())}`}>
+                  Открыть мой профиль
+                </Link>
+              </>
+            )}
           </div>
 
           {error && <div className="alert alert-danger py-2">{error}</div>}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ExchangePartner } from "@/lib/exchanges";
 import ExchangeItems from "@/components/exchanges/ExchangeItems";
 import PartnerAction from "@/components/exchanges/PartnerAction";
@@ -28,7 +29,12 @@ export default function PartnerCard({
           )}
           <div className="min-w-0">
             <div className="d-flex align-items-center gap-2">
-              <span className="partner-nickname">{user.nickname}</span>
+              <Link
+                href={`/u/${encodeURIComponent(user.nickname)}`}
+                className="partner-nickname partner-nickname-link"
+              >
+                {user.nickname}
+              </Link>
               <UserRatingBadge
                 userId={user.id}
                 nickname={user.nickname}

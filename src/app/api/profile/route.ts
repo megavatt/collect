@@ -19,7 +19,8 @@ export async function POST(req: Request) {
   if (!parsed.ok) {
     return Response.json({ error: parsed.error }, { status: 400 });
   }
-  const { nickname, city, delivery, deliveryServices, contact } = parsed.data;
+  const { nickname, city, delivery, deliveryServices, contact, publicProfile } =
+    parsed.data;
 
   const existing = await prisma.user.findMany({
     where: { nickname: { not: null } },
@@ -43,6 +44,7 @@ export async function POST(req: Request) {
       delivery,
       deliveryServices: deliveryServices.join(",") || null,
       contactEnc: contact ? encryptContact(contact) : null,
+      publicProfile,
     },
   });
   return Response.json({ ok: true });
