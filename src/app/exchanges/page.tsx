@@ -11,10 +11,11 @@ import {
   getArchivedExchanges,
   getIncomingPendingCount,
   getMyMarkCounts,
+  getDemandForMyItems,
   getGuestExchangePreview,
   type ExchangeTab,
 } from "@/lib/exchanges";
-import { formatDate } from "@/lib/format";
+import { formatDate, itemsWord, participantsWord } from "@/lib/format";
 import PartnersView from "@/components/exchanges/PartnersView";
 import GuestExchangePreview from "@/components/exchanges/GuestExchangePreview";
 import ExchangeCardView from "@/components/exchanges/ExchangeCardView";
@@ -81,6 +82,10 @@ export default async function ExchangesPage({
     const myMarks = selected
       ? await getMyMarkCounts(user.id, selected.id)
       : { want: 0, trade: 0 };
+    const demand = await getDemandForMyItems(user.id);
+    const demandSeekers = new Set(
+      demand.flatMap((d) => d.items.flatMap((i) => i.seekerIds))
+    ).size;
 
     body = (
       <>
@@ -94,6 +99,29 @@ export default async function ExchangesPage({
               </Link>
               : без него вы не видны другим участникам и не можете предлагать
               обмен.
+            </span>
+          </div>
+        )}
+        {demand.length > 0 && (
+          <div className="alert exchange-alert d-flex align-items-start gap-2">
+            <i className="bi bi-lightbulb mt-1" />
+            <span>
+              Ваши предметы {demandSeekers === 1 ? "ищет" : "ищут"}{" "}
+              {demandSeekers} {participantsWord(demandSeekers)} в коллекциях:{" "}
+              {demand.map((d, idx) => (
+                <span key={d.collection.id}>
+                  {idx > 0 && ", "}
+                  <Link
+                    href={`/collections/${d.collection.slug}`}
+                    className="alert-link"
+                  >
+                    {d.collection.title}
+                  </Link>{" "}
+                  — {d.items.length} {itemsWord(d.items.length)}
+                </span>
+              ))}
+              . Если есть лишние экземпляры — отметьте «Меняю» на странице
+              коллекции, и вас найдут в подборе.
             </span>
           </div>
         )}

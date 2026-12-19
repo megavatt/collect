@@ -257,6 +257,99 @@ export async function getMyMarkCounts(
   };
 }
 
+// Обратный подбор: мои предметы «Есть» без «Меняю», которые ищут другие.
+// Подсказка владельцу: спрос на его предметы — повод отметить дубликаты «Меняю»
+export interface DemandItem {
+  id: string;
+  name: string;
+  image: string;
+  seekerIds: string[];
+}
+
+export interface CollectionDemand {
+  collection: ExchangeCollectionInfo;
+  items: DemandItem[];
+  seekers: number;
+}
+
+export async function getDemandForMyItems(
+  userId: string,
+  collectionId?: string
+): Promise<CollectionDemand[]> {
+  const mine = await prisma.userItem.findMany({
+    where: {
+      userId,
+      have: true,
+      trade: false,
+      ...(collectionId ? { item: { collectionId } } : {}),
+    },
+    select: {
+      item: {
+        select: {
+          id: true,
+          name: true,
+          image: true,
+          position: true,
+          collection: { select: COLLECTION_SELECT },
+        },
+      },
+    },
+  });
+  if (mine.length === 0) return [];
+
+  const wants = await prisma.userItem.findMany({
+    where: {
+      want: true,
+      itemId: { in: mine.map((m) => m.item.id) },
+      userId: { not: userId },
+    },
+    select: { userId: true, itemId: true },
+  });
+  const seekersByItem = new Map<string, Set<string>>();
+  for (const w of wants) {
+    let set = seekersByItem.get(w.itemId);
+    if (!set) {
+      set = new Set();
+      seekersByItem.set(w.itemId, set);
+    }
+    set.add(w.userId);
+  }
+
+  const byCollection = new Map<string, CollectionDemand>();
+  const positions = new Map<string, number>();
+  for (const m of mine) {
+    const seekers = seekersByItem.get(m.item.id);
+    if (!seekers) continue;
+    positions.set(m.item.id, m.item.position);
+    const coll = m.item.collection;
+    let entry = byCollection.get(coll.id);
+    if (!entry) {
+      entry = { collection: coll, items: [], seekers: 0 };
+      byCollection.set(coll.id, entry);
+    }
+    entry.items.push({
+      id: m.item.id,
+      name: m.item.name,
+      image: m.item.image,
+      seekerIds: [...seekers],
+    });
+  }
+
+  const result = [...byCollection.values()];
+  for (const entry of result) {
+    entry.items.sort(
+      (a, b) =>
+        b.seekerIds.length - a.seekerIds.length ||
+        (positions.get(a.id) ?? 0) - (positions.get(b.id) ?? 0)
+    );
+    entry.seekers = new Set(entry.items.flatMap((i) => i.seekerIds)).size;
+  }
+  result.sort(
+    (a, b) => b.seekers - a.seekers || b.items.length - a.items.length
+  );
+  return result;
+}
+
 // Партнёры: пользователи с отметкой «Ищу» по коллекции и заполненным контактом
 export async function getPartners(
   userId: string,

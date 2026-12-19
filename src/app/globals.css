@@ -1078,6 +1078,50 @@ a.chain-badge:hover {
   color: var(--accent);
 }
 
+.demand-hint-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.demand-hint-thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  background: #fff;
+  border: 1px solid #f0dfc0;
+  border-radius: 8px;
+}
+
+.demand-hint-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.demand-hint-count {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.65rem;
+  border-radius: 999px;
+}
+
+.demand-hint-more {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
 .exchange-collection-picker {
   display: flex;
   gap: 0.75rem;

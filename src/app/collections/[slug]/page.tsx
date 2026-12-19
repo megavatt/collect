@@ -13,6 +13,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { getCollectionCollectState, getRareItemIds } from "@/lib/collect";
+import { getDemandForMyItems } from "@/lib/exchanges";
 import { syncCollectionStatuses } from "@/lib/collection-status";
 import { getRatingSummary, getVoterId } from "@/lib/rating";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
@@ -21,6 +22,7 @@ import ItemGrid, { ItemView } from "@/components/ItemGrid";
 import CollectionRating from "@/components/CollectionRating";
 import MarksProvider from "@/components/collect/MarksProvider";
 import CollectionTracker from "@/components/collect/CollectionTracker";
+import DemandHint from "@/components/collect/DemandHint";
 
 export async function generateMetadata({
   params,
@@ -91,6 +93,9 @@ export default async function CollectionPage({
   const rareIds = new Set(
     await getRareItemIds(collection.id, collection.items.length)
   );
+  const demandItems = user
+    ? ((await getDemandForMyItems(user.id, collection.id))[0]?.items ?? [])
+    : [];
 
   const chainMeta = isChainId(collection.chain)
     ? CHAINS[collection.chain]
@@ -264,6 +269,8 @@ export default async function CollectionPage({
             <CollectionTracker total={items.length} />
           </div>
         </div>
+
+        {demandItems.length > 0 && <DemandHint items={demandItems} />}
 
         <h2 className="h4 mt-5 mb-3">
           Предметы коллекции{" "}
