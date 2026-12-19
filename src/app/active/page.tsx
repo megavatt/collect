@@ -149,7 +149,7 @@ export default async function ActivePage({
           </div>
         ) : (
           <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            {visible.map((c) => (
+            {visible.map((c, i) => (
               <div className="col" key={c.id}>
                 <CollectionCard
                   collectionId={c.id}
@@ -158,6 +158,7 @@ export default async function ActivePage({
                   chain={c.chain}
                   status={c.status}
                   coverImage={c.coverImage}
+                  eager={i < 3}
                   startDate={c.startDate.toISOString()}
                   endDate={c.endDate ? c.endDate.toISOString() : null}
                   itemCount={c._count.items}

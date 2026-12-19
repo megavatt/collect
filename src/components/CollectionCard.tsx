@@ -8,6 +8,7 @@ import {
   peopleWord,
 } from "@/lib/format";
 import type { TrackStatus } from "@/lib/marks";
+import { variantPath } from "@/lib/image-variants";
 import CollectionProgressBadge from "@/components/collect/CollectionProgressBadge";
 
 interface Props {
@@ -23,6 +24,7 @@ interface Props {
   collectingCount: number;
   loggedIn: boolean;
   initialProgress: { status: TrackStatus; collected: number } | null;
+  eager?: boolean;
 }
 
 export default function CollectionCard({
@@ -38,9 +40,12 @@ export default function CollectionCard({
   collectingCount,
   loggedIn,
   initialProgress,
+  eager = false,
 }: Props) {
   const chainMeta = isChainId(chain) ? CHAINS[chain] : null;
   const statusMeta = isStatusId(status) ? STATUSES[status] : STATUSES.ended;
+  // -800 прямо в src, без srcset: srcset ломал рендер в Chrome на Xiaomi (откат 2cef0a2)
+  const coverSrc = variantPath(coverImage, 800) ?? coverImage;
 
   return (
     <Link
@@ -50,9 +55,10 @@ export default function CollectionCard({
       <div className="cover-wrap">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={coverImage}
+          src={coverSrc}
           alt={`Обложка коллекции «${title}» — ${chainName(chain)}`}
-          loading="lazy"
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : undefined}
         />
       </div>
       <div className="card-body d-flex flex-column">
