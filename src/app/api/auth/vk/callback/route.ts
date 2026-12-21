@@ -87,14 +87,19 @@ export async function GET(req: Request) {
   }
   if (!providerId) return fail();
 
+  const existing = await prisma.user.findUnique({
+    where: { provider_providerId: { provider: "vk", providerId } },
+    select: { id: true },
+  });
   const user = await prisma.user.upsert({
     where: { provider_providerId: { provider: "vk", providerId } },
     update: {},
     create: { provider: "vk", providerId },
   });
   await setSessionCookie(user.id);
+  const target = isProfileComplete(user) ? "/profile" : "/onboarding";
   return Response.redirect(
-    `${origin}${isProfileComplete(user) ? "/profile" : "/onboarding"}`,
+    `${origin}${target}${existing ? "" : "?registered=1"}`,
     302
   );
 }

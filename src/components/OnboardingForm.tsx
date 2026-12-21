@@ -1,11 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import CitySelect from "@/components/CitySelect";
+import { reachGoal } from "@/components/YandexMetrica";
 
 export default function OnboardingForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get("registered") !== "1") return;
+    reachGoal("registration");
+    router.replace("/onboarding");
+  }, [searchParams, router]);
   const [nickname, setNickname] = useState("");
   const [city, setCity] = useState("");
   const [error, setError] = useState("");
