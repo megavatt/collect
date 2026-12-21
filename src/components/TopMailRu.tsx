@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 const COUNTER_ID = "3827218";
 const SCRIPT_ID = "tmr-code";
 
-type TmrEvent = { id: string; type: string; start?: number };
+type TmrEvent = { id: string; type: string; start?: number; goal?: string };
 
 declare global {
   interface Window {
@@ -24,6 +24,16 @@ function loadCounter() {
   script.id = SCRIPT_ID;
   script.src = "https://top-fwz1.mail.ru/js/code.js";
   document.head.appendChild(script);
+}
+
+export function reachVkGoal(goal: string) {
+  if (typeof window === "undefined") return;
+  loadCounter();
+  (window._tmr = window._tmr ?? []).push({
+    id: COUNTER_ID,
+    type: "reachGoal",
+    goal,
+  });
 }
 
 function TopMailRuHits() {

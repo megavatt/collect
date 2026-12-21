@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import CitySelect from "@/components/CitySelect";
 import { reachGoal } from "@/components/YandexMetrica";
+import { reachVkGoal } from "@/components/TopMailRu";
 
 export default function OnboardingForm() {
   const router = useRouter();
@@ -12,6 +13,7 @@ export default function OnboardingForm() {
   useEffect(() => {
     if (searchParams.get("registered") !== "1") return;
     reachGoal("registration");
+    reachVkGoal("registration");
     router.replace("/onboarding");
   }, [searchParams, router]);
   const [nickname, setNickname] = useState("");
