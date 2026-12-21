@@ -43,6 +43,12 @@ function loadCounter() {
   });
 }
 
+export function reachGoal(name: string) {
+  if (typeof window === "undefined") return;
+  loadCounter();
+  window.ym?.(COUNTER_ID, "reachGoal", name);
+}
+
 function MetricaHits() {
   const pathname = usePathname();
   const searchParams = useSearchParams();

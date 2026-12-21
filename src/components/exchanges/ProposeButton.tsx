@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ExchangeMatch } from "@/lib/exchanges";
+import { reachGoal } from "@/components/YandexMetrica";
 
 const MAX_MESSAGE_LENGTH = 300;
 
@@ -61,6 +62,7 @@ export default function ProposeButton({
         const data = await res.json().catch(() => null);
         throw new Error(data?.error || "Не удалось отправить предложение");
       }
+      reachGoal("exchange_propose");
       setOpen(false);
       setMessage("");
       router.refresh();
