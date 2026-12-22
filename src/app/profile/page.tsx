@@ -50,6 +50,7 @@ export default async function ProfilePage() {
             : "",
           publicProfile: user.publicProfile,
           provider: user.provider,
+          vkNotify: user.vkNotify,
         }}
       />
       <MyCollections entries={myCollections} />

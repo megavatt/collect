@@ -7,6 +7,7 @@ import {
   emptyRating,
   type UserRatingCounts,
 } from "@/lib/reviews";
+import { sendVkPush } from "@/lib/vk-notify";
 
 // Контакт участников принятого обмена открыт 3 дня, потом обмен уходит в архив.
 // Если оба участника подтвердили «Обмен состоялся» (completedAt) — архив сразу.
@@ -833,6 +834,7 @@ export async function createNotification(
   await prisma.notification.create({
     data: { userId, kind, text, link },
   });
+  await sendVkPush(userId, kind, text, link);
   const stale = await prisma.notification.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },

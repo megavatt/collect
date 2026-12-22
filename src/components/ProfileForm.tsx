@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CitySelect from "@/components/CitySelect";
 import { DELIVERY_SERVICES, DELIVERY_SERVICE_IDS } from "@/lib/delivery";
+import { VK_GROUP_DIALOG_URL } from "@/lib/site";
 
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
 
@@ -17,6 +18,7 @@ export interface ProfileData {
   contact: string;
   publicProfile: boolean;
   provider: string;
+  vkNotify: boolean;
 }
 
 export default function ProfileForm({ initial }: { initial: ProfileData }) {
@@ -36,6 +38,67 @@ export default function ProfileForm({ initial }: { initial: ProfileData }) {
   const [busy, setBusy] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState("");
+
+  const [vkNotify, setVkNotify] = useState(initial.vkNotify);
+  const [vkWaiting, setVkWaiting] = useState(false);
+  const [vkBusy, setVkBusy] = useState(false);
+  const [vkError, setVkError] = useState("");
+
+  // Ждём message_allow от VK: пользователь разрешает сообщения в диалоге группы
+  useEffect(() => {
+    if (!vkWaiting) return;
+    const timer = setInterval(async () => {
+      const res = await fetch("/api/profile/vk-notify").catch(() => null);
+      const data = res?.ok ? await res.json().catch(() => null) : null;
+      if (data?.enabled) {
+        setVkNotify(true);
+        setVkWaiting(false);
+      }
+    }, 4000);
+    const stop = setTimeout(() => setVkWaiting(false), 180000);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(stop);
+    };
+  }, [vkWaiting]);
+
+  async function enableVkNotify() {
+    setVkError("");
+    setVkBusy(true);
+    window.open(VK_GROUP_DIALOG_URL, "_blank");
+    setVkWaiting(true);
+    const res = await fetch("/api/profile/vk-notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: true }),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.enabled) {
+      setVkNotify(true);
+      setVkWaiting(false);
+    } else if (!res.ok) {
+      setVkWaiting(false);
+      setVkError(data?.error ?? "Не удалось включить уведомления");
+    }
+    setVkBusy(false);
+  }
+
+  async function disableVkNotify() {
+    setVkBusy(true);
+    setVkError("");
+    const res = await fetch("/api/profile/vk-notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: false }),
+    });
+    if (res.ok) {
+      setVkNotify(false);
+    } else {
+      const data = await res.json().catch(() => null);
+      setVkError(data?.error ?? "Не удалось выключить уведомления");
+    }
+    setVkBusy(false);
+  }
 
   function toggleService(id: string) {
     setServices((prev) =>
@@ -259,6 +322,92 @@ export default function ProfileForm({ initial }: { initial: ProfileData }) {
           </button>
         </div>
       </form>
+
+      {initial.provider === "vk" && (
+        <div className="card admin-card">
+          <div className="card-body p-4">
+            <h2 className="h5 mb-3">
+              <i className="bi bi-bell me-2" />
+              Уведомления ВКонтакте
+            </h2>
+            {vkNotify ? (
+              <>
+                <p className="text-secondary small mb-3">
+                  Включены: сообщения об обменах приходят в диалог с группой
+                  «Собирушка» — новые предложения, принятие, отказ, завершение
+                  и отзывы.
+                </p>
+                <div className="d-flex align-items-center gap-3 flex-wrap">
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger btn-sm"
+                    disabled={vkBusy}
+                    onClick={disableVkNotify}
+                  >
+                    {vkBusy ? "Выключаем…" : "Выключить"}
+                  </button>
+                  <a
+                    href={VK_GROUP_DIALOG_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="small"
+                  >
+                    Открыть диалог с группой
+                  </a>
+                </div>
+              </>
+            ) : vkWaiting ? (
+              <>
+                <div className="alert alert-info py-2 small mb-3">
+                  Открылся диалог с группой «Собирушка». Нажмите в нём
+                  «Разрешить сообщения» (или отправьте любое сообщение) —
+                  подписка включится автоматически.
+                </div>
+                <div className="d-flex align-items-center gap-3 flex-wrap">
+                  <span className="text-secondary small">
+                    <span className="spinner-border spinner-border-sm me-2" />
+                    Ждём подтверждения…
+                  </span>
+                  <a
+                    href={VK_GROUP_DIALOG_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="small"
+                  >
+                    Открыть диалог ещё раз
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn-outline-dark btn-sm"
+                    onClick={() => setVkWaiting(false)}
+                  >
+                    Отмена
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-secondary small mb-3">
+                  Получайте сообщения об обменах прямо ВКонтакте: новые
+                  предложения, принятие, отказ, завершение и отзывы — чтобы не
+                  пропустить их, даже не заходя на сайт.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-accent btn-sm"
+                  disabled={vkBusy}
+                  onClick={enableVkNotify}
+                >
+                  {vkBusy ? "Включаем…" : "Включить уведомления"}
+                </button>
+              </>
+            )}
+            {vkError && (
+              <div className="alert alert-danger py-2 mt-3 mb-0">{vkError}</div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="card admin-card">
         <div className="card-body p-4">
