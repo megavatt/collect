@@ -2,6 +2,9 @@ import { isChainId } from "@/lib/chains";
 import { isStatusId } from "@/lib/format";
 
 export interface ItemInput {
+  // id существующего предмета при редактировании: сохраняет предмет (и отметки
+  // пользователей) на месте; без id предмет создаётся заново
+  id?: string;
   name: string;
   description: string;
   image: string;
@@ -80,7 +83,9 @@ export function parseCollectionBody(body: unknown): ParseResult {
     const it = raw as Record<string, unknown>;
     const name = str(it.name);
     if (!name) return { ok: false, error: "У каждого предмета должно быть название" };
+    const id = str(it.id);
     items.push({
+      ...(id ? { id } : {}),
       name,
       description: str(it.description),
       image: str(it.image),

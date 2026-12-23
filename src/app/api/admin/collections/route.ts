@@ -22,8 +22,11 @@ export async function POST(req: Request) {
         coverImage: data.coverImage || placeholderDataUri(data.title, "🛍️"),
         items: {
           create: items.map((it, i) => ({
-            ...it,
+            name: it.name,
+            description: it.description,
             image: it.image || placeholderDataUri(it.name),
+            imageBack: it.imageBack,
+            isSecret: it.isSecret,
             position: i,
           })),
         },

@@ -1,6 +1,10 @@
 import { Prisma } from "@prisma/client";
 import { isAdmin } from "@/lib/auth";
 import { parseCollectionBody } from "@/lib/collection-input";
+import {
+  CollectionItemsError,
+  syncCollectionItems,
+} from "@/lib/collection-items";
 import { placeholderDataUri } from "@/lib/placeholder";
 import { prisma } from "@/lib/prisma";
 
@@ -24,23 +28,21 @@ export async function PUT(
 
   const { data, items } = parsed;
   try {
-    const updated = await prisma.collection.update({
-      where: { id },
-      data: {
-        ...data,
-        coverImage: data.coverImage || placeholderDataUri(data.title, "🛍️"),
-        items: {
-          deleteMany: {},
-          create: items.map((it, i) => ({
-            ...it,
-            image: it.image || placeholderDataUri(it.name),
-            position: i,
-          })),
+    const updated = await prisma.$transaction(async (tx) => {
+      await syncCollectionItems(tx, id, items);
+      return tx.collection.update({
+        where: { id },
+        data: {
+          ...data,
+          coverImage: data.coverImage || placeholderDataUri(data.title, "🛍️"),
         },
-      },
+      });
     });
     return Response.json({ id: updated.id, slug: updated.slug });
   } catch (e) {
+    if (e instanceof CollectionItemsError) {
+      return Response.json({ error: e.message }, { status: 400 });
+    }
     if (
       e instanceof Prisma.PrismaClientKnownRequestError &&
       e.code === "P2002"

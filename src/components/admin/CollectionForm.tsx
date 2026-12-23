@@ -9,6 +9,7 @@ import { transliterate } from "@/lib/slug";
 
 interface ItemRow {
   key: string;
+  id?: string;
   name: string;
   description: string;
   image: string;
@@ -29,6 +30,7 @@ interface InitialData {
   sourceUrl: string;
   itemTypes: string;
   items: {
+    id: string;
     name: string;
     description: string;
     image: string;
@@ -173,6 +175,7 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
       sourceUrl: sourceUrl || null,
       itemTypes: itemTypes || null,
       items: items.map((it) => ({
+        ...(it.id ? { id: it.id } : {}),
         name: it.name,
         description: it.description,
         image: it.image,

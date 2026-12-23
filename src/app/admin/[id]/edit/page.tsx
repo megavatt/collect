@@ -31,6 +31,7 @@ export default async function EditCollectionPage({
     sourceUrl: collection.sourceUrl ?? "",
     itemTypes: collection.itemTypes ?? "",
     items: collection.items.map((it) => ({
+      id: it.id,
       name: it.name,
       description: it.description,
       image: it.image,
