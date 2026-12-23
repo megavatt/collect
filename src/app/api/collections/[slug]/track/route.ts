@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { isTrackStatus } from "@/lib/marks";
+import { setTrackStatus } from "@/lib/marks-write";
 
 export async function POST(
   req: Request,
@@ -26,19 +27,6 @@ export async function POST(
     return Response.json({ error: "Некорректный статус" }, { status: 400 });
   }
 
-  if (status === "none") {
-    await prisma.userCollection.deleteMany({
-      where: { userId: user.id, collectionId: collection.id },
-    });
-    return Response.json({ status: null });
-  }
-
-  await prisma.userCollection.upsert({
-    where: {
-      userId_collectionId: { userId: user.id, collectionId: collection.id },
-    },
-    create: { userId: user.id, collectionId: collection.id, status },
-    update: { status },
-  });
-  return Response.json({ status });
+  const result = await setTrackStatus(user.id, collection.id, status);
+  return Response.json(result);
 }

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "smoke": "node scripts/run-smoke.mjs",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts"
   },
