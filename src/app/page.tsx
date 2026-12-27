@@ -94,7 +94,7 @@ export default async function Home({
     <>
       <section className="hero">
         <div className="container">
-          <h1 className="display-6 mb-3">Коллекции мерча из фастфуда 🍟</h1>
+          <h1 className="display-6 mb-3">Коллекции мерча из фастфуда</h1>
           <p className="lead mb-4">
             Игрушки, брелоки и карточки из «Вкусно — и точка», ROSTIC&apos;S,
             Бургер Кинг и Додо Пицца. Следи за акциями и собирай коллекции.
