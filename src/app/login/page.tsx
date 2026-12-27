@@ -34,7 +34,7 @@ export default async function LoginPage({
       <div className="card login-card">
         <div className="card-body p-4">
           <div className="text-center mb-3">
-            <span className="display-6">🍔</span>
+            <img src="/img/brand-mascot.svg" alt="" className="page-logo" />
             <h1 className="h4 mt-2 mb-1">Вход в Собирушку</h1>
           </div>
 

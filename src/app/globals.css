@@ -38,10 +38,19 @@ body {
 .navbar-brand {
   color: var(--ink);
   font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
-.brand-emoji {
-  margin-right: 0.25rem;
+.brand-logo {
+  width: 22px;
+  height: 22px;
+}
+
+.page-logo {
+  width: 80px;
+  height: 80px;
 }
 
 .nav-link-custom {

@@ -73,7 +73,7 @@ export default async function RootLayout({
         <nav className="navbar site-navbar sticky-top">
           <div className="container">
             <Link href="/" className="navbar-brand fw-bold">
-              <span className="brand-emoji">🍔</span> Собирушка
+              <img src="/img/brand-mascot.svg" alt="" className="brand-logo" /> Собирушка
             </Link>
             <div className="ms-auto d-flex align-items-center header-actions">
               <a
