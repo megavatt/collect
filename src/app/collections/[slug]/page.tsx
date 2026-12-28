@@ -8,6 +8,7 @@ import {
   isStatusId,
   itemsWord,
   peopleWord,
+  statusWeight,
   truncateText,
 } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
@@ -22,6 +23,7 @@ import ItemGrid, { ItemView } from "@/components/ItemGrid";
 import CollectionRating from "@/components/CollectionRating";
 import MarksProvider from "@/components/collect/MarksProvider";
 import CollectionTracker from "@/components/collect/CollectionTracker";
+import CollectLoginCta from "@/components/collect/CollectLoginCta";
 import DemandHint from "@/components/collect/DemandHint";
 
 export async function generateMetadata({
@@ -96,6 +98,26 @@ export default async function CollectionPage({
   const demandItems = user
     ? ((await getDemandForMyItems(user.id, collection.id))[0]?.items ?? [])
     : [];
+
+  const otherCollections = (
+    await prisma.collection.findMany({
+      where: { chain: collection.chain, id: { not: collection.id } },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        status: true,
+        startDate: true,
+        _count: { select: { items: true } },
+      },
+    })
+  )
+    .sort(
+      (a, b) =>
+        statusWeight(a.status) - statusWeight(b.status) ||
+        b.startDate.getTime() - a.startDate.getTime()
+    )
+    .slice(0, 4);
 
   const chainMeta = isChainId(collection.chain)
     ? CHAINS[collection.chain]
@@ -270,6 +292,8 @@ export default async function CollectionPage({
           </div>
         </div>
 
+        <CollectLoginCta />
+
         {demandItems.length > 0 && <DemandHint items={demandItems} />}
 
         <h2 className="h4 mt-5 mb-3">
@@ -281,6 +305,40 @@ export default async function CollectionPage({
           collectionTitle={collection.title}
           chainName={chainLabel}
         />
+
+        {otherCollections.length > 0 && (
+          <section className="mt-5">
+            <h2 className="h4 mb-3">Другие коллекции сети {chainLabel}</h2>
+            <div className="row g-3">
+              {otherCollections.map((c) => {
+                const st = isStatusId(c.status)
+                  ? STATUSES[c.status]
+                  : STATUSES.ended;
+                return (
+                  <div className="col-6 col-lg-3" key={c.id}>
+                    <Link
+                      href={`/collections/${c.slug}`}
+                      className="card other-collection-card h-100 text-decoration-none"
+                    >
+                      <div className="card-body py-3">
+                        <span className={`badge ${st.badgeClass} mb-2`}>
+                          {st.label}
+                        </span>
+                        <div className="fw-semibold other-collection-title">
+                          {c.title}
+                        </div>
+                        <div className="meta-line mt-1">
+                          <i className="bi bi-collection" />
+                          {c._count.items} {itemsWord(c._count.items)}
+                        </div>
+                      </div>
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
     </MarksProvider>
   );

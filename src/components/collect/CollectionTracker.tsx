@@ -1,14 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { countCollected, TRACK_STATUSES } from "@/lib/marks";
 import { useCollectionMarks } from "@/components/collect/MarksProvider";
 
 export default function CollectionTracker({ total }: { total: number }) {
-  const { loggedIn, status, marks, error, setTrackStatus } =
-    useCollectionMarks();
+  const { status, marks, error, setTrackStatus } = useCollectionMarks();
   const collected = countCollected(marks);
-  const hasData = status !== null || Object.keys(marks).length > 0;
   const percent = total > 0 ? Math.round((collected / total) * 100) : 0;
 
   return (
@@ -68,15 +65,6 @@ export default function CollectionTracker({ total }: { total: number }) {
               style={{ width: `${percent}%` }}
             />
           </div>
-        </div>
-      )}
-
-      {!loggedIn && hasData && (
-        <div className="collect-hint mt-2">
-          <i className="bi bi-info-circle me-1" />
-          Отметки хранятся только в этом браузере.{" "}
-          <Link href="/login">Войдите</Link>, чтобы они сохранились в профиле
-          и не потерялись.
         </div>
       )}
 
