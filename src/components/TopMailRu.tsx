@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { getCookieConsent, onCookieConsent } from "@/lib/cookie-consent";
 
 const COUNTER_ID = "3827218";
 const SCRIPT_ID = "tmr-code";
@@ -28,6 +29,7 @@ function loadCounter() {
 
 export function reachVkGoal(goal: string) {
   if (typeof window === "undefined") return;
+  if (getCookieConsent() !== "accepted") return;
   loadCounter();
   (window._tmr = window._tmr ?? []).push({
     id: COUNTER_ID,
@@ -42,18 +44,25 @@ function TopMailRuHits() {
   const lastUrl = useRef<string | null>(null);
 
   useEffect(() => {
-    loadCounter();
-    const query = searchParams.toString();
-    const url = `${window.location.origin}${pathname}${query ? `?${query}` : ""}`;
-    if (lastUrl.current === url) return;
-    // SPA: без pageView при каждой смене маршрута счётчик видит только первую страницу.
-    const firstHit = lastUrl.current === null;
-    lastUrl.current = url;
-    (window._tmr = window._tmr ?? []).push(
-      firstHit
-        ? { id: COUNTER_ID, type: "pageView", start: Date.now() }
-        : { id: COUNTER_ID, type: "pageView" },
-    );
+    const sendHit = () => {
+      loadCounter();
+      const query = searchParams.toString();
+      const url = `${window.location.origin}${pathname}${query ? `?${query}` : ""}`;
+      if (lastUrl.current === url) return;
+      // SPA: без pageView при каждой смене маршрута счётчик видит только первую страницу.
+      const firstHit = lastUrl.current === null;
+      lastUrl.current = url;
+      (window._tmr = window._tmr ?? []).push(
+        firstHit
+          ? { id: COUNTER_ID, type: "pageView", start: Date.now() }
+          : { id: COUNTER_ID, type: "pageView" },
+      );
+    };
+    // аналитика грузится только после согласия на cookie-баннере
+    if (getCookieConsent() === "accepted") sendHit();
+    return onCookieConsent((value) => {
+      if (value === "accepted") sendHit();
+    });
   }, [pathname, searchParams]);
 
   return null;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import ProfileForm from "@/components/ProfileForm";
 import ProfileReadiness from "@/components/ProfileReadiness";
+import DeleteAccount from "@/components/DeleteAccount";
 import MyCollections from "@/components/collect/MyCollections";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
 import { getMyCollections } from "@/lib/collect";
@@ -54,6 +55,7 @@ export default async function ProfilePage() {
         }}
       />
       <MyCollections entries={myCollections} />
+      <DeleteAccount />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import TelegramLogin from "@/components/TelegramLogin";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -11,7 +10,6 @@ export const metadata: Metadata = {
 
 const ERROR_MESSAGES: Record<string, string> = {
   vk: "Не удалось войти через VK. Попробуйте ещё раз.",
-  telegram: "Не удалось войти через Telegram. Попробуйте ещё раз.",
 };
 
 export default async function LoginPage({
@@ -27,7 +25,6 @@ export default async function LoginPage({
   const { error } = await searchParams;
   const errorMessage = error ? ERROR_MESSAGES[error] : undefined;
   const vkEnabled = !!process.env.VK_CLIENT_ID;
-  const telegramUsername = process.env.TELEGRAM_BOT_USERNAME || "";
 
   return (
     <div className="container">
@@ -50,8 +47,7 @@ export default async function LoginPage({
                 </button>
               </form>
             )}
-            {telegramUsername && <TelegramLogin botUsername={telegramUsername} />}
-            {!vkEnabled && !telegramUsername && (
+            {!vkEnabled && (
               <p className="text-secondary small text-center mb-0">
                 Вход через соцсети скоро откроется
               </p>

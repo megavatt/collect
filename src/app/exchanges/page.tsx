@@ -55,7 +55,6 @@ export default async function ExchangesPage({
           partners={preview.partners}
           collectionTitle={preview.collectionTitle}
           vkEnabled={!!process.env.VK_CLIENT_ID}
-          telegramUsername={process.env.TELEGRAM_BOT_USERNAME || ""}
         />
       </div>
     );

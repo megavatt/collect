@@ -1,5 +1,10 @@
 import { prisma } from "@/lib/prisma";
-import { getSessionUser, isProfileComplete } from "@/lib/auth";
+import {
+  clearSessionCookie,
+  getSessionUser,
+  isProfileComplete,
+} from "@/lib/auth";
+import { deleteAccount } from "@/lib/account-delete";
 import { encryptContact } from "@/lib/crypto";
 import { parseProfileBody } from "@/lib/profile-input";
 
@@ -47,5 +52,21 @@ export async function POST(req: Request) {
       publicProfile,
     },
   });
+  return Response.json({ ok: true });
+}
+
+export async function DELETE() {
+  const user = await getSessionUser();
+  if (!user) {
+    return Response.json({ error: "Требуется вход" }, { status: 401 });
+  }
+  if (user.isAdmin) {
+    return Response.json(
+      { error: "Админский аккаунт нельзя удалить из кабинета" },
+      { status: 403 }
+    );
+  }
+  await deleteAccount(user.id);
+  await clearSessionCookie();
   return Response.json({ ok: true });
 }

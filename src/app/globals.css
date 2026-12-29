@@ -601,12 +601,6 @@ a.chain-badge:hover {
   color: #fff;
 }
 
-.telegram-login-widget {
-  display: flex;
-  justify-content: center;
-  min-height: 40px;
-}
-
 .header-actions {
   gap: 0.5rem;
   min-width: 0;

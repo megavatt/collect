@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import TelegramLogin from "@/components/TelegramLogin";
 import RequestCollectionForm from "@/components/RequestCollectionForm";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
 import { getMyCollectionRequests } from "@/lib/collection-requests";
@@ -16,7 +15,6 @@ export default async function RequestCollectionPage() {
 
   if (!user) {
     const vkEnabled = !!process.env.VK_CLIENT_ID;
-    const telegramUsername = process.env.TELEGRAM_BOT_USERNAME || "";
     return (
       <div className="container">
         <div className="card login-card">
@@ -36,10 +34,7 @@ export default async function RequestCollectionPage() {
                   </button>
                 </form>
               )}
-              {telegramUsername && (
-                <TelegramLogin botUsername={telegramUsername} />
-              )}
-              {!vkEnabled && !telegramUsername && (
+              {!vkEnabled && (
                 <p className="text-secondary small text-center mb-0">
                   Вход через соцсети скоро откроется
                 </p>

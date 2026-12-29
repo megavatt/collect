@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { getCookieConsent, onCookieConsent } from "@/lib/cookie-consent";
 
 const COUNTER_ID = 114958706;
 
@@ -45,6 +46,7 @@ function loadCounter() {
 
 export function reachGoal(name: string) {
   if (typeof window === "undefined") return;
+  if (getCookieConsent() !== "accepted") return;
   loadCounter();
   window.ym?.(COUNTER_ID, "reachGoal", name);
 }
@@ -55,13 +57,20 @@ function MetricaHits() {
   const lastUrl = useRef<string | null>(null);
 
   useEffect(() => {
-    loadCounter();
-    const query = searchParams.toString();
-    const url = `${window.location.origin}${pathname}${query ? `?${query}` : ""}`;
-    if (lastUrl.current === url) return;
-    const referer = lastUrl.current ?? document.referrer;
-    lastUrl.current = url;
-    window.ym?.(COUNTER_ID, "hit", url, { referer });
+    const sendHit = () => {
+      loadCounter();
+      const query = searchParams.toString();
+      const url = `${window.location.origin}${pathname}${query ? `?${query}` : ""}`;
+      if (lastUrl.current === url) return;
+      const referer = lastUrl.current ?? document.referrer;
+      lastUrl.current = url;
+      window.ym?.(COUNTER_ID, "hit", url, { referer });
+    };
+    // аналитика грузится только после согласия на cookie-баннере
+    if (getCookieConsent() === "accepted") sendHit();
+    return onCookieConsent((value) => {
+      if (value === "accepted") sendHit();
+    });
   }, [pathname, searchParams]);
 
   return null;

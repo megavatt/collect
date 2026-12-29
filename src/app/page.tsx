@@ -109,7 +109,7 @@ export default async function Home({
             ) : (
               <Link href="/login" className="btn btn-accent">
                 <i className="bi bi-box-arrow-in-right me-1" />
-                Войти через VK или Telegram
+                Войти через VK
               </Link>
             )}
           </div>

@@ -4,7 +4,7 @@ import LegalDocument from "@/components/LegalDocument";
 export const metadata: Metadata = {
   title: "Пользовательское соглашение — Собирушка",
   description:
-    "Пользовательское соглашение сайта sobirushka.ru: регистрация через ВКонтакте и Telegram, обмены между пользователями, ответственность сторон.",
+    "Пользовательское соглашение сайта sobirushka.ru: регистрация через ВКонтакте, обмены между пользователями, ответственность сторон.",
   alternates: { canonical: "/terms" },
 };
 

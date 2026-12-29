@@ -13,6 +13,7 @@ import MarksSync from "@/components/collect/MarksSync";
 import NotificationBell from "@/components/exchanges/NotificationBell";
 import YandexMetrica from "@/components/YandexMetrica";
 import TopMailRu from "@/components/TopMailRu";
+import CookieConsent from "@/components/CookieConsent";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
@@ -35,20 +36,6 @@ export default async function RootLayout({
       <body>
         <YandexMetrica />
         <TopMailRu />
-        <noscript>
-          <div>
-            <img
-              src="https://mc.yandex.ru/watch/114958706"
-              style={{ position: "absolute", left: "-9999px" }}
-              alt=""
-            />
-            <img
-              src="https://top-fwz1.mail.ru/counter?id=3827218;js=na"
-              style={{ position: "absolute", left: "-9999px" }}
-              alt="Top.Mail.Ru"
-            />
-          </div>
-        </noscript>
         <MarksSync loggedIn={!!user} />
         <script
           type="application/ld+json"
@@ -141,6 +128,7 @@ export default async function RootLayout({
           </div>
         </nav>
         <main className="site-main">{children}</main>
+        <CookieConsent />
         <footer className="site-footer">
           <div className="container d-flex flex-wrap justify-content-between gap-2">
             <span>Собирушка — каталог коллекционного мерча</span>

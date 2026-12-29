@@ -2,7 +2,6 @@
 
 import type { ExchangePartner } from "@/lib/exchanges";
 import PartnerCard from "@/components/exchanges/PartnerCard";
-import TelegramLogin from "@/components/TelegramLogin";
 
 // Гостевое превью обменов: реальные карточки размыты, ники скрыты на сервере,
 // поверх — диалог входа. inert не даёт фокуса и кликов по размытому содержимому
@@ -10,12 +9,10 @@ export default function GuestExchangePreview({
   partners,
   collectionTitle,
   vkEnabled,
-  telegramUsername,
 }: {
   partners: ExchangePartner[];
   collectionTitle: string | null;
   vkEnabled: boolean;
-  telegramUsername: string;
 }) {
   const loginButtons = (
     <div className="d-grid gap-2">
@@ -26,8 +23,7 @@ export default function GuestExchangePreview({
           </button>
         </form>
       )}
-      {telegramUsername && <TelegramLogin botUsername={telegramUsername} />}
-      {!vkEnabled && !telegramUsername && (
+      {!vkEnabled && (
         <p className="text-secondary small text-center mb-0">
           Вход через соцсети скоро откроется
         </p>
