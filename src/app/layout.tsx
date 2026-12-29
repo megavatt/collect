@@ -147,6 +147,7 @@ export default async function RootLayout({
           </div>
           <div className="container d-flex flex-wrap gap-3 mt-2 footer-legal-links">
             <Link href="/privacy">Политика обработки персональных данных</Link>
+            <Link href="/consent">Согласие на обработку персональных данных</Link>
             <Link href="/rules">Правила сайта</Link>
             <Link href="/terms">Пользовательское соглашение</Link>
           </div>

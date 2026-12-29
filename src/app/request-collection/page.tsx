@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import LoginConsentNote from "@/components/LoginConsentNote";
 import RequestCollectionForm from "@/components/RequestCollectionForm";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
 import { getMyCollectionRequests } from "@/lib/collection-requests";
@@ -40,6 +41,7 @@ export default async function RequestCollectionPage() {
                 </p>
               )}
             </div>
+            <LoginConsentNote />
           </div>
         </div>
       </div>

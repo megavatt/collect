@@ -13,23 +13,28 @@ export function authSecret(): string {
   return process.env.AUTH_SECRET || "";
 }
 
-function sessionSignature(userId: string): string {
+function sessionSignature(userId: string, expiresAt: number): string {
   return createHmac("sha256", authSecret())
-    .update(`collect-session:${userId}`)
+    .update(`collect-session:${userId}:${expiresAt}`)
     .digest("hex");
 }
 
-export function sessionToken(userId: string): string {
-  return `${userId}.${sessionSignature(userId)}`;
+export function sessionToken(userId: string, now: number = Date.now()): string {
+  const expiresAt = now + SESSION_MAX_AGE * 1000;
+  return `${userId}.${expiresAt}.${sessionSignature(userId, expiresAt)}`;
 }
 
-function verifySessionToken(token: string): string | null {
+function verifySessionToken(
+  token: string,
+  now: number = Date.now()
+): string | null {
   if (!authSecret()) return null;
-  const dot = token.lastIndexOf(".");
-  if (dot <= 0) return null;
-  const userId = token.slice(0, dot);
-  const signature = token.slice(dot + 1);
-  const expected = sessionSignature(userId);
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [userId, expiresRaw, signature] = parts;
+  const expiresAt = Number(expiresRaw);
+  if (!userId || !Number.isFinite(expiresAt) || expiresAt <= now) return null;
+  const expected = sessionSignature(userId, expiresAt);
   if (signature.length !== expected.length) return null;
   if (!timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) {
     return null;

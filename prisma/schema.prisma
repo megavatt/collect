@@ -116,7 +116,8 @@ model Rating {
   voterId      String
   // 1 — лайк, -1 — дизлайк
   value        Int
-  ip           String?
+  // солёный sha256 от IP: сырой адрес не хранится (минимизация ПДн)
+  ipHash       String?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 

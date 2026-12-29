@@ -1,7 +1,12 @@
 import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
-import { getRatingSummary, isVoterId, VOTER_COOKIE } from "@/lib/rating";
+import {
+  getRatingSummary,
+  hashRatingIp,
+  isVoterId,
+  VOTER_COOKIE,
+} from "@/lib/rating";
 
 export async function POST(
   req: Request,
@@ -34,8 +39,9 @@ export async function POST(
     });
   }
 
-  const ip =
+  const rawIp =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  const ipHash = rawIp ? hashRatingIp(rawIp) : null;
 
   if (value === 0) {
     await prisma.rating.deleteMany({
@@ -46,8 +52,8 @@ export async function POST(
       where: {
         collectionId_voterId: { collectionId: collection.id, voterId },
       },
-      create: { collectionId: collection.id, voterId, value, ip },
-      update: { value, ip },
+      create: { collectionId: collection.id, voterId, value, ipHash },
+      update: { value, ipHash },
     });
   }
 

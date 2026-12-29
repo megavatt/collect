@@ -1,7 +1,33 @@
+import { createHash } from "crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
 export const VOTER_COOKIE = "collect_voter";
+
+// сырой IP не храним: солёный sha256 (минимизация ПДн, ст. 5 ч. 5)
+export function hashRatingIp(ip: string): string {
+  return createHash("sha256")
+    .update(`rating-ip:${process.env.AUTH_SECRET || ""}:${ip}`)
+    .digest("hex");
+}
+
+const HASH_RE = /^[0-9a-f]{64}$/;
+
+// разовая миграция старых сырых IP в хэши; идемпотентна
+export async function migrateRawRatingIps(): Promise<number> {
+  const rows = await prisma.rating.findMany({
+    where: { ipHash: { not: null } },
+    select: { id: true, ipHash: true },
+  });
+  const raw = rows.filter((r) => r.ipHash && !HASH_RE.test(r.ipHash));
+  for (const r of raw) {
+    await prisma.rating.update({
+      where: { id: r.id },
+      data: { ipHash: hashRatingIp(r.ipHash as string) },
+    });
+  }
+  return raw.length;
+}
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -2,6 +2,7 @@
 
 import type { ExchangePartner } from "@/lib/exchanges";
 import PartnerCard from "@/components/exchanges/PartnerCard";
+import LoginConsentNote from "@/components/LoginConsentNote";
 
 // Гостевое превью обменов: реальные карточки размыты, ники скрыты на сервере,
 // поверх — диалог входа. inert не даёт фокуса и кликов по размытому содержимому
@@ -15,20 +16,23 @@ export default function GuestExchangePreview({
   vkEnabled: boolean;
 }) {
   const loginButtons = (
-    <div className="d-grid gap-2">
-      {vkEnabled && (
-        <form action="/api/auth/vk" method="GET">
-          <button type="submit" className="btn btn-vk w-100">
-            Войти через VK ID
-          </button>
-        </form>
-      )}
-      {!vkEnabled && (
-        <p className="text-secondary small text-center mb-0">
-          Вход через соцсети скоро откроется
-        </p>
-      )}
-    </div>
+    <>
+      <div className="d-grid gap-2">
+        {vkEnabled && (
+          <form action="/api/auth/vk" method="GET">
+            <button type="submit" className="btn btn-vk w-100">
+              Войти через VK ID
+            </button>
+          </form>
+        )}
+        {!vkEnabled && (
+          <p className="text-secondary small text-center mb-0">
+            Вход через соцсети скоро откроется
+          </p>
+        )}
+      </div>
+      <LoginConsentNote />
+    </>
   );
 
   if (partners.length === 0) {

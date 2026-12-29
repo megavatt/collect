@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import { getSessionUser } from "@/lib/auth";
 
 const TYPE_BY_EXT: Record<string, string> = {
   jpg: "image/jpeg",
@@ -26,6 +27,12 @@ export async function GET(
     return new Response("Not found", { status: 404 });
   }
 
+  // аватары — персональные данные: отдаём только вошедшим
+  const isAvatar = name.startsWith("avatar-");
+  if (isAvatar && !(await getSessionUser())) {
+    return new Response("Not found", { status: 404 });
+  }
+
   let buf: Buffer;
   let isFallback = false;
   try {
@@ -48,7 +55,9 @@ export async function GET(
       // фолбэк кэшируем ненадолго: после бэкфилла по этому URL появится настоящий вариант
       "Cache-Control": isFallback
         ? "public, max-age=300"
-        : "public, max-age=31536000, immutable",
+        : isAvatar
+          ? "private, max-age=31536000, immutable"
+          : "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
     },
