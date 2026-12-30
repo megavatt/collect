@@ -6,9 +6,11 @@ import {
   SITE_TITLE,
   SITE_DESCRIPTION,
   VK_GROUP_URL,
+  TG_CHANNEL_URL,
 } from "@/lib/site";
 import { getSessionUser } from "@/lib/auth";
 import VkIcon from "@/components/VkIcon";
+import TelegramIcon from "@/components/TelegramIcon";
 import MarksSync from "@/components/collect/MarksSync";
 import NotificationBell from "@/components/exchanges/NotificationBell";
 import YandexMetrica from "@/components/YandexMetrica";
@@ -72,6 +74,16 @@ export default async function RootLayout({
                 aria-label="Группа Собирушки ВКонтакте"
               >
                 <VkIcon />
+              </a>
+              <a
+                href={TG_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tg-link tg-link-header"
+                title="Канал Собирушки в Telegram"
+                aria-label="Канал Собирушки в Telegram"
+              >
+                <TelegramIcon />
               </a>
               <Link href="/" className="btn btn-sm btn-link nav-link-custom">
                 Каталог
@@ -140,6 +152,15 @@ export default async function RootLayout({
             >
               <VkIcon />
               Группа ВКонтакте
+            </a>
+            <a
+              href={TG_CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tg-link"
+            >
+              <TelegramIcon />
+              Канал в Telegram
             </a>
             <span className="text-secondary">
               Данные об акциях приведены по открытым источникам

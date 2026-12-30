@@ -2,6 +2,7 @@ export const SITE_NAME = "Собирушка";
 export const SITE_URL = "https://sobirushka.ru";
 export const VK_GROUP_URL = "https://vk.ru/sobirushka_ru";
 export const VK_GROUP_DIALOG_URL = "https://vk.me/sobirushka_ru";
+export const TG_CHANNEL_URL = "https://t.me/sobirushka";
 
 export const SITE_TITLE = `${SITE_NAME} — коллекции мерча из фастфуда`;
 export const SITE_DESCRIPTION =

@@ -62,38 +62,57 @@ body {
   color: var(--accent);
 }
 
-/* Ссылка на группу VK */
-.vk-link {
+/* Ссылки на соцсети: группа VK и канал Telegram */
+.vk-link,
+.tg-link {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: #0077ff;
   font-weight: 600;
   text-decoration: none;
+}
+
+.vk-link {
+  color: #0077ff;
+}
+
+.tg-link {
+  color: #26a5e4;
 }
 
 .vk-link:hover {
   color: #0059b3;
 }
 
-.vk-link svg {
+.tg-link:hover {
+  color: #1a86be;
+}
+
+.vk-link svg,
+.tg-link svg {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
 }
 
-.vk-link-header {
+.vk-link-header,
+.tg-link-header {
   padding: 0.2rem;
   border-radius: 8px;
 }
 
-.vk-link-header svg {
+.vk-link-header svg,
+.tg-link-header svg {
   width: 22px;
   height: 22px;
 }
 
 .vk-link-header:hover {
   background: #eaf3ff;
+}
+
+.tg-link-header:hover {
+  background: #e7f5fd;
 }
 
 /* Hero */
