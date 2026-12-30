@@ -105,7 +105,7 @@ async function tgCall(
   method: string,
   payload: Record<string, unknown>
 ): Promise<boolean> {
-  const token = process.env.TG_BOT_TOKEN;
+  const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TG_CHANNEL_ID;
   if (!token || !chatId) return false;
 

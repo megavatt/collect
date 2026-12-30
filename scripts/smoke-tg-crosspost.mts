@@ -4,7 +4,7 @@
 // Запуск: npx tsx --env-file=.env scripts/smoke-tg-crosspost.mts
 import assert from "node:assert/strict";
 
-process.env.TG_BOT_TOKEN = "smoke-tg-token";
+process.env.TELEGRAM_BOT_TOKEN = "smoke-tg-token";
 process.env.TG_CHANNEL_ID = "@smoke-channel";
 
 const { buildCrosspost, crosspostWallPost } = await import(
@@ -174,11 +174,11 @@ try {
 
   // Без токена — отправки нет
   resetCalls();
-  const savedToken = process.env.TG_BOT_TOKEN;
-  delete process.env.TG_BOT_TOKEN;
+  const savedToken = process.env.TELEGRAM_BOT_TOKEN;
+  delete process.env.TELEGRAM_BOT_TOKEN;
   await crosspostWallPost(post());
   assert.equal(calls.length, 0, "без токена отправки нет");
-  process.env.TG_BOT_TOKEN = savedToken;
+  process.env.TELEGRAM_BOT_TOKEN = savedToken;
 
   // buildCrosspost: невалидный пост без id — null
   assert.equal(buildCrosspost({ owner_id: GROUP, from_id: GROUP }), null);
