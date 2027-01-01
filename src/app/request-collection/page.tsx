@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import LoginConsentNote from "@/components/LoginConsentNote";
+import LoginConsentForm from "@/components/LoginConsentForm";
 import RequestCollectionForm from "@/components/RequestCollectionForm";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
 import { getMyCollectionRequests } from "@/lib/collection-requests";
@@ -27,21 +27,7 @@ export default async function RequestCollectionPage() {
             <p className="text-center text-secondary">
               Чтобы запросить добавление коллекции, пожалуйста, авторизуйтесь
             </p>
-            <div className="d-grid gap-2 mb-2">
-              {vkEnabled && (
-                <form action="/api/auth/vk" method="GET">
-                  <button type="submit" className="btn btn-vk w-100">
-                    Войти через VK ID
-                  </button>
-                </form>
-              )}
-              {!vkEnabled && (
-                <p className="text-secondary small text-center mb-0">
-                  Вход через соцсети скоро откроется
-                </p>
-              )}
-            </div>
-            <LoginConsentNote />
+            <LoginConsentForm vkEnabled={vkEnabled} />
           </div>
         </div>
       </div>

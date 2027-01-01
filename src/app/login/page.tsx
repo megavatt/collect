@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import LoginConsentNote from "@/components/LoginConsentNote";
+import LoginConsentForm from "@/components/LoginConsentForm";
 import { getSessionUser, isProfileComplete } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -10,6 +10,8 @@ export const metadata: Metadata = {
 
 const ERROR_MESSAGES: Record<string, string> = {
   vk: "Не удалось войти через VK. Попробуйте ещё раз.",
+  consent:
+    "Для входа нужно отметить согласие на обработку персональных данных.",
 };
 
 export default async function LoginPage({
@@ -39,22 +41,7 @@ export default async function LoginPage({
             <div className="alert alert-danger py-2">{errorMessage}</div>
           )}
 
-          <div className="d-grid gap-2 mb-2">
-            {vkEnabled && (
-              <form action="/api/auth/vk" method="GET">
-                <button type="submit" className="btn btn-vk w-100">
-                  Войти через VK ID
-                </button>
-              </form>
-            )}
-            {!vkEnabled && (
-              <p className="text-secondary small text-center mb-0">
-                Вход через соцсети скоро откроется
-              </p>
-            )}
-          </div>
-
-          <LoginConsentNote />
+          <LoginConsentForm vkEnabled={vkEnabled} />
         </div>
       </div>
     </div>

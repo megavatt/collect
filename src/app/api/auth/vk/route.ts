@@ -10,12 +10,17 @@ export async function GET(req: Request) {
     return Response.redirect(`${origin}/login`, 302);
   }
 
+  // Вход только с отметкой чекбокса согласия на обработку ПДн (форма входа)
+  if (new URL(req.url).searchParams.get("consent") !== "1") {
+    return Response.redirect(`${origin}/login?error=consent`, 302);
+  }
+
   const state = randomBytes(16).toString("hex");
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
 
   const store = await cookies();
-  store.set(VK_STATE_COOKIE, JSON.stringify({ state, verifier }), {
+  store.set(VK_STATE_COOKIE, JSON.stringify({ state, verifier, consentAt: new Date().toISOString() }), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

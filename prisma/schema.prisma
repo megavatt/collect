@@ -63,6 +63,9 @@ model User {
   vkNotify         Boolean          @default(false)
   // Последний визит на сайт; обновляется в getSessionUser не чаще раза в 5 минут
   lastSeenAt       DateTime?
+  // Момент отметки чекбокса согласия на обработку ПДн перед входом;
+  // у заведённых ранее пользователей заполняется при следующем входе
+  consentAt        DateTime?
   trackedCollections UserCollection[]
   itemMarks        UserItem[]
   exchangesFrom    Exchange[]       @relation("ExchangeFrom")

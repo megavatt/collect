@@ -1,9 +1,9 @@
 import { cookies } from "next/headers";
-import { prisma } from "@/lib/prisma";
 import {
   VK_STATE_COOKIE,
   isProfileComplete,
   setSessionCookie,
+  upsertVkUser,
 } from "@/lib/auth";
 import { requestOrigin } from "@/lib/site";
 
@@ -32,13 +32,20 @@ export async function GET(req: Request) {
   const store = await cookies();
   const stateCookie = store.get(VK_STATE_COOKIE)?.value;
   store.delete(VK_STATE_COOKIE);
-  let saved: { state?: string; verifier?: string } = {};
+  let saved: { state?: string; verifier?: string; consentAt?: string } = {};
   try {
     saved = JSON.parse(stateCookie ?? "");
   } catch {
     return fail();
   }
   if (!saved.state || saved.state !== state || !saved.verifier) return fail();
+
+  // Согласие на обработку ПДн фиксируется при старте входа (чекбокс формы);
+  // без него вход не завершаем — например, флоу начат до появления чекбокса
+  const consentAt = saved.consentAt ? new Date(saved.consentAt) : null;
+  if (!consentAt || Number.isNaN(consentAt.getTime())) {
+    return Response.redirect(`${origin}/login?error=consent`, 302);
+  }
 
   const redirectUri = `${origin}/api/auth/vk/callback`;
   const tokenBody = new URLSearchParams({
@@ -87,15 +94,7 @@ export async function GET(req: Request) {
   }
   if (!providerId) return fail();
 
-  const existing = await prisma.user.findUnique({
-    where: { provider_providerId: { provider: "vk", providerId } },
-    select: { id: true },
-  });
-  const user = await prisma.user.upsert({
-    where: { provider_providerId: { provider: "vk", providerId } },
-    update: {},
-    create: { provider: "vk", providerId },
-  });
+  const { user, existing } = await upsertVkUser(providerId, consentAt);
   await setSessionCookie(user.id);
   const target = isProfileComplete(user) ? "/profile" : "/onboarding";
   return Response.redirect(

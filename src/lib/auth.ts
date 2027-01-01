@@ -81,6 +81,25 @@ export async function clearSessionCookie(): Promise<void> {
   store.delete(SESSION_COOKIE);
 }
 
+// Вход через VK: создаёт пользователя или возвращает существующего.
+// consentAt — момент отметки чекбокса согласия на обработку ПДн;
+// у существующего пользователя фиксируется только один раз, при первом входе
+export async function upsertVkUser(
+  providerId: string,
+  consentAt: Date
+): Promise<{ user: User; existing: boolean }> {
+  const existing = await prisma.user.findUnique({
+    where: { provider_providerId: { provider: "vk", providerId } },
+    select: { id: true, consentAt: true },
+  });
+  const user = await prisma.user.upsert({
+    where: { provider_providerId: { provider: "vk", providerId } },
+    update: existing?.consentAt ? {} : { consentAt },
+    create: { provider: "vk", providerId, consentAt },
+  });
+  return { user, existing: !!existing };
+}
+
 export function isProfileComplete(
   user: User
 ): user is User & { nickname: string; city: string } {
