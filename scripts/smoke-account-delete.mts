@@ -12,8 +12,10 @@ import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 const scratch = resolve(root, "prisma", "smoke-account-delete.db");
+const actsScratch = resolve(root, "prisma", "smoke-account-delete-acts");
 copyFileSync(resolve(root, "prisma", "dev.db"), scratch);
 process.env.DATABASE_URL = "file:./smoke-account-delete.db";
+process.env.PDN_ACTS_DIR = actsScratch;
 
 const { prisma } = await import("../src/lib/prisma");
 const { deleteAccount } = await import("../src/lib/account-delete");
@@ -165,5 +167,6 @@ try {
 } finally {
   await prisma.$disconnect();
   rmSync(scratch, { force: true });
+  rmSync(actsScratch, { recursive: true, force: true });
   rmSync(avatarPath, { force: true });
 }

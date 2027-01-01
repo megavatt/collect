@@ -41,6 +41,10 @@ yarn-error.log*
 /uploads/
 /uploads.backup-*/
 
+# акты и журнал уничтожения ПДн (приказ РКН №179): содержат ПДн,
+# хранятся на сервере 3 года, в git не попадают
+/pdn-acts/
+
 # vercel
 .vercel
 
