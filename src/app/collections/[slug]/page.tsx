@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { CHAINS, chainPath, isChainId } from "@/lib/chains";
 import {
   STATUSES,
+  formatDate,
   formatDateRange,
   isStatusId,
   itemsWord,
@@ -274,6 +275,30 @@ export default async function CollectionPage({
               </div>
             )}
             <p className="mb-3">{collection.description}</p>
+            <p className="mb-3">
+              {collection.status === "active" ? (
+                <>
+                  Коллекция идёт сейчас в сети {chainLabel} — с{" "}
+                  {formatDate(collection.startDate)}.
+                </>
+              ) : collection.status === "upcoming" ? (
+                <>
+                  Коллекция стартует {formatDate(collection.startDate)} в сети{" "}
+                  {chainLabel}.
+                </>
+              ) : (
+                <>
+                  Коллекция завершилась
+                  {collection.endDate
+                    ? ` ${formatDate(collection.endDate)}`
+                    : ""}{" "}
+                  — недостающие игрушки можно найти в{" "}
+                  <Link href="/exchanges">обменах</Link>.
+                </>
+              )}{" "}
+              Полный список ({items.length} {itemsWord(items.length)}):{" "}
+              {items.map((it) => it.name).join(", ")}.
+            </p>
             {collection.sourceUrl && (
               <a
                 className="source-link"

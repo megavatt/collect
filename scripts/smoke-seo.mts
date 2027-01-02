@@ -165,6 +165,60 @@ try {
     ok("robots: admin закрыт, uploads открыт");
   }
 
+  // 11. Страница сети: «сейчас» в title + блок с месяцем и активными коллекциями
+  {
+    const { res, body } = await get("/burger-king");
+    assert.equal(res.status, 200);
+    const title = /<title>([^<]*)<\/title>/.exec(body)?.[1] ?? "";
+    assert.match(title, /игрушки сейчас/);
+    assert.match(body, /Какие игрушки сейчас/);
+    const month = new Intl.DateTimeFormat("ru-RU", {
+      month: "long",
+      year: "numeric",
+    }).format(new Date());
+    assert.ok(body.includes(month), "блок с текущим месяцем");
+    const active = await prisma.collection.findFirst({
+      where: { chain: "burgerking", status: "active" },
+    });
+    if (active) {
+      assert.ok(
+        body.includes(active.title),
+        "активная коллекция в блоке «сейчас»"
+      );
+    }
+    ok("страница сети: «игрушки сейчас» в title + блок с месяцем");
+  }
+
+  // 12. Коллекция: авто-блок статуса и полный список предметов
+  {
+    const active = await prisma.collection.findFirst({
+      where: { status: "active" },
+      include: { items: true },
+    });
+    assert.ok(active, "нужна активная коллекция");
+    const { body } = await get(`/collections/${active.slug}`);
+    assert.match(body, /Коллекция идёт сейчас/);
+    assert.match(body, /Полный список/);
+    const plain = active.items.find((it) => /^[а-яёa-z0-9 .-]+$/i.test(it.name));
+    if (plain) {
+      assert.ok(body.includes(plain.name), "название предмета в полном списке");
+    }
+    ok("активная коллекция: статус + полный список");
+
+    const ended = await prisma.collection.findFirst({
+      where: { status: "ended" },
+    });
+    if (ended) {
+      const { body: endedBody } = await get(`/collections/${ended.slug}`);
+      assert.match(endedBody, /Коллекция завершилась/);
+      assert.ok(
+        endedBody.includes('href="/exchanges"'),
+        "ссылка на обмены у завершённой коллекции"
+      );
+      ok("завершённая коллекция: ссылка на обмены");
+    }
+  }
+
   console.log(`\nИтог: ${passed} проверок пройдено`);
 } finally {
   await prisma.$disconnect();

@@ -26,6 +26,15 @@ export function formatDate(value: Date | string): string {
   return dateFmt.format(new Date(value));
 }
 
+const monthYearFmt = new Intl.DateTimeFormat("ru-RU", {
+  month: "long",
+  year: "numeric",
+});
+
+export function formatMonthYear(value: Date | string): string {
+  return monthYearFmt.format(new Date(value));
+}
+
 const dateTimeFmt = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   month: "short",
@@ -78,6 +87,14 @@ export function itemsWord(n: number): string {
   if (mod10 === 1 && mod100 !== 11) return "предмет";
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "предмета";
   return "предметов";
+}
+
+export function collectionsWord(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return "коллекция";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "коллекции";
+  return "коллекций";
 }
 
 export function peopleWord(n: number): string {

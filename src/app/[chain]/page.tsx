@@ -2,7 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { CHAINS, CHAIN_IDS, chainBySlug, chainPath } from "@/lib/chains";
-import { isStatusId, statusWeight } from "@/lib/format";
+import {
+  collectionsWord,
+  formatDate,
+  formatMonthYear,
+  isStatusId,
+  itemsWord,
+  statusWeight,
+} from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { getCollectingCounts, getProgressMap } from "@/lib/collect";
@@ -23,7 +30,7 @@ export async function generateMetadata({
   const id = chainBySlug(slug);
   if (!id) return { title: "Страница не найдена" };
   const { seoName } = CHAINS[id];
-  const title = `${seoName}: игрушки и коллекции мерча — ${SITE_NAME}`;
+  const title = `${seoName} — игрушки сейчас: каталог коллекций | ${SITE_NAME}`;
   const description = `Все коллекции игрушек и мерча ${seoName}: что идёт сейчас, скоро и завершено, предметы и даты акций. Каталог «${SITE_NAME}».`;
   const collections = await prisma.collection.findMany({
     where: { chain: id },
@@ -92,6 +99,12 @@ export default async function ChainPage({
   const activeCount = collections.filter((c) => c.status === "active").length;
   const itemCount = collections.reduce((sum, c) => sum + c._count.items, 0);
   const heading = `${chainMeta.seoName}: игрушки и коллекции мерча`;
+  const activeNow = collections
+    .filter((c) => c.status === "active")
+    .sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
+  const upcoming = collections
+    .filter((c) => c.status === "upcoming")
+    .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
 
   const user = await getSessionUser();
   const progress = user ? await getProgressMap(user.id) : {};
@@ -167,6 +180,52 @@ export default async function ChainPage({
       </section>
 
       <div className="container">
+        <section className="mt-4 mb-4">
+          <h2 className="h4 mb-3">
+            Какие игрушки сейчас — {formatMonthYear(new Date())}
+          </h2>
+          {activeNow.length > 0 ? (
+            <>
+              <p className="mb-2">
+                В сети {chainMeta.name} сейчас{" "}
+                {activeNow.length === 1 ? "идёт" : "идут"} {activeNow.length}{" "}
+                {collectionsWord(activeNow.length)} с игрушками и мерчем:
+              </p>
+              <ul className="mb-0">
+                {activeNow.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/collections/${c.slug}`}>{c.title}</Link> — с{" "}
+                    {formatDate(c.startDate)}
+                    {c.endDate ? ` по ${formatDate(c.endDate)}` : ""},{" "}
+                    {c._count.items} {itemsWord(c._count.items)}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <>
+              <p className="mb-2">
+                Сейчас активных акций в сети {chainMeta.name} нет
+                {upcoming.length > 0 ? ", но скоро стартуют:" : "."}
+              </p>
+              {upcoming.length > 0 && (
+                <ul className="mb-2">
+                  {upcoming.map((c) => (
+                    <li key={c.id}>
+                      <Link href={`/collections/${c.slug}`}>{c.title}</Link> — с{" "}
+                      {formatDate(c.startDate)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mb-0 text-secondary">
+                Завершённые коллекции — в каталоге ниже, недостающие игрушки
+                можно найти в <Link href="/exchanges">обменах</Link>.
+              </p>
+            </>
+          )}
+        </section>
+
         <Filters chain={id} status={status} q={q} />
 
         {visible.length === 0 ? (
