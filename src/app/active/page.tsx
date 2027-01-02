@@ -48,7 +48,7 @@ export default async function ActivePage({
       where: { status: "active" },
       include: {
         _count: { select: { items: true } },
-        items: { select: { name: true } },
+        items: { select: { name: true, synonyms: true } },
       },
       orderBy: { startDate: "desc" },
     }),
@@ -61,7 +61,11 @@ export default async function ActivePage({
       !qLower ||
       c.title.toLowerCase().includes(qLower) ||
       c.description.toLowerCase().includes(qLower) ||
-      c.items.some((it) => it.name.toLowerCase().includes(qLower))
+      c.items.some(
+        (it) =>
+          it.name.toLowerCase().includes(qLower) ||
+          it.synonyms.toLowerCase().includes(qLower)
+      )
   );
 
   const itemCount = collections.reduce((sum, c) => sum + c._count.items, 0);

@@ -7,6 +7,7 @@ export interface ItemInput {
   id?: string;
   name: string;
   description: string;
+  synonyms: string;
   image: string;
   imageBack: string | null;
   isSecret: boolean;
@@ -88,6 +89,7 @@ export function parseCollectionBody(body: unknown): ParseResult {
       ...(id ? { id } : {}),
       name,
       description: str(it.description),
+      synonyms: str(it.synonyms),
       image: str(it.image),
       imageBack: str(it.imageBack) || null,
       isSecret: it.isSecret === true,

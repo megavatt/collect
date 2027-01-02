@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       status: true,
       coverImage: true,
       items: {
-        select: { image: true, imageBack: true },
+        select: { slug: true, image: true, imageBack: true },
         orderBy: { position: "asc" },
       },
     },
@@ -66,5 +66,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ),
       ],
     })),
+    ...collections.flatMap((c) =>
+      c.items
+        .filter((it) => it.slug)
+        .map((it) => ({
+          url: `${SITE_URL}/collections/${c.slug}/${it.slug}`,
+          lastModified: c.updatedAt,
+          changeFrequency: "weekly" as const,
+          priority: 0.6,
+          images: it.imageBack
+            ? [absoluteUrl(it.image), absoluteUrl(it.imageBack)]
+            : [absoluteUrl(it.image)],
+        }))
+    ),
   ];
 }

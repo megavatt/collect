@@ -12,6 +12,7 @@ interface ItemRow {
   id?: string;
   name: string;
   description: string;
+  synonyms: string;
   image: string;
   imageBack: string;
   isSecret: boolean;
@@ -33,6 +34,7 @@ interface InitialData {
     id: string;
     name: string;
     description: string;
+    synonyms: string;
     image: string;
     imageBack: string;
     isSecret: boolean;
@@ -178,6 +180,7 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
         ...(it.id ? { id: it.id } : {}),
         name: it.name,
         description: it.description,
+        synonyms: it.synonyms,
         image: it.image,
         imageBack: it.imageBack,
         isSecret: it.isSecret,
@@ -366,6 +369,7 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
                 key: newKey(),
                 name: "",
                 description: "",
+                synonyms: "",
                 image: "",
                 imageBack: "",
                 isSecret: false,
@@ -449,6 +453,15 @@ export default function CollectionForm({ initial }: { initial?: InitialData }) {
                     updateItem(it.key, { description: e.target.value })
                   }
                   placeholder="Краткое описание"
+                />
+                <input
+                  className="form-control mt-2"
+                  value={it.synonyms}
+                  onChange={(e) =>
+                    updateItem(it.key, { synonyms: e.target.value })
+                  }
+                  placeholder="Синонимы через запятую (необязательно)"
+                  title="Народные названия предмета — показываются на странице предмета и участвуют в поиске"
                 />
               </div>
               <div className="col-md-4">

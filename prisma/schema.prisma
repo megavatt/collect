@@ -32,14 +32,20 @@ model Item {
   id           String     @id @default(cuid())
   collectionId String
   collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  // Slug уникален в рамках коллекции; не меняется при переименовании (стабильность URL)
+  slug         String?
   name         String
   description  String
+  // Народные названия через запятую — для поиска и SEO-текста страницы предмета
+  synonyms     String     @default("")
   image        String
   // Оборотная сторона для двухсторонних предметов; null — предмет односторонний
   imageBack    String?
   position     Int        @default(0)
   isSecret     Boolean    @default(false)
   marks        UserItem[]
+
+  @@unique([collectionId, slug])
 }
 
 model User {

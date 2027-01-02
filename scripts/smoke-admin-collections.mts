@@ -111,7 +111,7 @@ try {
   });
   await prisma.$transaction(async (tx) => {
     await syncCollectionItems(tx, created.id, [
-      { id: created.items[0].id, name: "Переименован", description: "", image: created.items[0].image, imageBack: null, isSecret: false },
+      { id: created.items[0].id, name: "Переименован", description: "", synonyms: "", image: created.items[0].image, imageBack: null, isSecret: false },
     ]);
   });
   const after = await prisma.item.findMany({ where: { collectionId: created.id } });

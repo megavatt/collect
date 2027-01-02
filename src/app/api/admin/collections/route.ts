@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { isAdmin } from "@/lib/auth";
 import { parseCollectionBody } from "@/lib/collection-input";
+import { syncCollectionItems } from "@/lib/collection-items";
 import { placeholderDataUri } from "@/lib/placeholder";
 import { prisma } from "@/lib/prisma";
 
@@ -16,21 +17,15 @@ export async function POST(req: Request) {
 
   const { data, items } = parsed;
   try {
-    const created = await prisma.collection.create({
-      data: {
-        ...data,
-        coverImage: data.coverImage || placeholderDataUri(data.title, "🛍️"),
-        items: {
-          create: items.map((it, i) => ({
-            name: it.name,
-            description: it.description,
-            image: it.image || placeholderDataUri(it.name),
-            imageBack: it.imageBack,
-            isSecret: it.isSecret,
-            position: i,
-          })),
+    const created = await prisma.$transaction(async (tx) => {
+      const c = await tx.collection.create({
+        data: {
+          ...data,
+          coverImage: data.coverImage || placeholderDataUri(data.title, "🛍️"),
         },
-      },
+      });
+      await syncCollectionItems(tx, c.id, items);
+      return c;
     });
     return Response.json({ id: created.id, slug: created.slug }, { status: 201 });
   } catch (e) {

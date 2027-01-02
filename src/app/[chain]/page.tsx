@@ -74,7 +74,7 @@ export default async function ChainPage({
       where,
       include: {
         _count: { select: { items: true } },
-        items: { select: { name: true } },
+        items: { select: { name: true, synonyms: true } },
       },
     }),
     getCollectingCounts(),
@@ -87,7 +87,11 @@ export default async function ChainPage({
         !qLower ||
         c.title.toLowerCase().includes(qLower) ||
         c.description.toLowerCase().includes(qLower) ||
-        c.items.some((it) => it.name.toLowerCase().includes(qLower))
+        c.items.some(
+          (it) =>
+            it.name.toLowerCase().includes(qLower) ||
+            it.synonyms.toLowerCase().includes(qLower)
+        )
     )
     .sort(
       (a, b) =>

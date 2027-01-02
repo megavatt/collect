@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ITEM_MARKS, ITEM_MARK_IDS } from "@/lib/marks";
 import { useCollectionMarks } from "@/components/collect/MarksProvider";
 
 export interface ItemView {
   id: string;
+  slug: string | null;
   name: string;
   description: string;
   image: string;
@@ -16,11 +18,12 @@ export interface ItemView {
 
 interface Props {
   items: ItemView[];
+  collectionSlug: string;
   collectionTitle: string;
   chainName: string;
 }
 
-function MarkButtons({ itemId, large }: { itemId: string; large?: boolean }) {
+export function MarkButtons({ itemId, large }: { itemId: string; large?: boolean }) {
   const { marks, toggleItemMark } = useCollectionMarks();
   const flags = marks[itemId];
   return (
@@ -46,7 +49,7 @@ function MarkButtons({ itemId, large }: { itemId: string; large?: boolean }) {
   );
 }
 
-export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
+export default function ItemGrid({ items, collectionSlug, collectionTitle, chainName }: Props) {
   const [active, setActive] = useState<ItemView | null>(null);
   const [side, setSide] = useState<"front" | "back">("front");
 
@@ -87,6 +90,7 @@ export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
                 type="button"
                 className="item-card-open"
                 onClick={() => openItem(it)}
+                aria-label={`Открыть просмотр: ${it.name}`}
               >
                 <div className="item-img-wrap">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -111,11 +115,22 @@ export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
                     </span>
                   )}
                 </div>
-                <div className="card-body">
-                  <h3 className="h6 mb-1">{it.name}</h3>
-                  <p className="item-desc small mb-0">{it.description}</p>
-                </div>
               </button>
+              <div className="card-body">
+                <h3 className="h6 mb-1">
+                  {it.slug ? (
+                    <Link
+                      href={`/collections/${collectionSlug}/${it.slug}`}
+                      className="item-name-link"
+                    >
+                      {it.name}
+                    </Link>
+                  ) : (
+                    it.name
+                  )}
+                </h3>
+                <p className="item-desc small mb-0">{it.description}</p>
+              </div>
               <MarkButtons itemId={it.id} />
             </div>
           </div>
@@ -180,6 +195,15 @@ export default function ItemGrid({ items, collectionTitle, chainName }: Props) {
                 )}
               </h3>
               <p className="mb-0 text-secondary">{active.description}</p>
+              {active.slug && (
+                <Link
+                  href={`/collections/${collectionSlug}/${active.slug}`}
+                  className="small d-inline-block mt-2"
+                >
+                  Страница предмета
+                  <i className="bi bi-arrow-right ms-1" />
+                </Link>
+              )}
               <MarkButtons itemId={active.id} large />
               <p className="small text-secondary mt-2 mb-0">
                 Отметки независимы и могут сочетаться: «Есть» — предмет в

@@ -129,6 +129,7 @@ export default async function CollectionPage({
 
   const items: ItemView[] = collection.items.map((it) => ({
     id: it.id,
+    slug: it.slug,
     name: it.name,
     description: it.description,
     image: it.image,
@@ -297,7 +298,19 @@ export default async function CollectionPage({
                 </>
               )}{" "}
               Полный список ({items.length} {itemsWord(items.length)}):{" "}
-              {items.map((it) => it.name).join(", ")}.
+              {items.map((it, i) => (
+                <span key={it.id}>
+                  {i > 0 && ", "}
+                  {it.slug ? (
+                    <Link href={`/collections/${collection.slug}/${it.slug}`}>
+                      {it.name}
+                    </Link>
+                  ) : (
+                    it.name
+                  )}
+                </span>
+              ))}
+              .
             </p>
             {collection.sourceUrl && (
               <a
@@ -327,6 +340,7 @@ export default async function CollectionPage({
         </h2>
         <ItemGrid
           items={items}
+          collectionSlug={collection.slug}
           collectionTitle={collection.title}
           chainName={chainLabel}
         />

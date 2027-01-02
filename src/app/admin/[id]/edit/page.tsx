@@ -34,6 +34,7 @@ export default async function EditCollectionPage({
       id: it.id,
       name: it.name,
       description: it.description,
+      synonyms: it.synonyms,
       image: it.image,
       imageBack: it.imageBack ?? "",
       isSecret: it.isSecret,

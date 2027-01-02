@@ -114,7 +114,7 @@ try {
   await assert.rejects(
     prisma.$transaction(async (tx) => {
       await syncCollectionItems(tx, collection.id, [
-        { id: foreign.id, name: "Чужой", description: "", image: "", imageBack: null, isSecret: false },
+        { id: foreign.id, name: "Чужой", description: "", synonyms: "", image: "", imageBack: null, isSecret: false },
       ]);
     }),
     CollectionItemsError
@@ -123,8 +123,8 @@ try {
   await assert.rejects(
     prisma.$transaction(async (tx) => {
       await syncCollectionItems(tx, collection.id, [
-        { id: it0.id, name: "A", description: "", image: "", imageBack: null, isSecret: false },
-        { id: it0.id, name: "B", description: "", image: "", imageBack: null, isSecret: false },
+        { id: it0.id, name: "A", description: "", synonyms: "", image: "", imageBack: null, isSecret: false },
+        { id: it0.id, name: "B", description: "", synonyms: "", image: "", imageBack: null, isSecret: false },
       ]);
     }),
     CollectionItemsError
@@ -147,6 +147,7 @@ try {
         id: i.id,
         name: i.name,
         description: i.description,
+        synonyms: i.synonyms,
         image: i.image,
         imageBack: i.imageBack,
         isSecret: i.isSecret,

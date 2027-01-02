@@ -15,7 +15,7 @@ const files = readdirSync(scriptsDir)
 
 // smoke-seo ходит HTTP на запущенный сервер (npm run dev / npm start);
 // без сервера пропускаем, а не валим прогон
-const SERVER_SCRIPTS = new Set(["smoke-seo.mts"]);
+const SERVER_SCRIPTS = new Set(["smoke-seo.mts", "smoke-item-pages.mts"]);
 let serverUp = false;
 try {
   await fetch("http://localhost:3000/", { signal: AbortSignal.timeout(1500) });

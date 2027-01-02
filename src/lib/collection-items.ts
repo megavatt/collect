@@ -1,8 +1,31 @@
 import { Prisma } from "@prisma/client";
 import type { ItemInput } from "@/lib/collection-input";
 import { placeholderDataUri } from "@/lib/placeholder";
+import { transliterate } from "@/lib/slug";
 
 export class CollectionItemsError extends Error {}
+
+// Slug предмета уникален в рамках коллекции; при совпадении — суффикс -2, -3…
+async function generateItemSlug(
+  tx: Prisma.TransactionClient,
+  collectionId: string,
+  name: string
+): Promise<string> {
+  const base = transliterate(name) || "predmet";
+  const taken = new Set(
+    (
+      await tx.item.findMany({
+        where: { collectionId, slug: { startsWith: base } },
+        select: { slug: true },
+      })
+    ).map((i) => i.slug)
+  );
+  if (!taken.has(base)) return base;
+  for (let n = 2; ; n++) {
+    const candidate = `${base}-${n}`;
+    if (!taken.has(candidate)) return candidate;
+  }
+}
 
 // Синхронизация предметов коллекции без пересоздания: существующие предметы
 // сохраняют id, иначе отметки пользователей удаляются каскадом
@@ -33,15 +56,18 @@ export async function syncCollectionItems(
     const data = {
       name: it.name,
       description: it.description,
+      synonyms: it.synonyms,
       image: it.image || placeholderDataUri(it.name),
       imageBack: it.imageBack,
       isSecret: it.isSecret,
       position: i,
     };
     if (it.id) {
+      // slug не меняем при переименовании — URL предмета остаётся стабильным
       await tx.item.update({ where: { id: it.id }, data });
     } else {
-      await tx.item.create({ data: { ...data, collectionId } });
+      const slug = await generateItemSlug(tx, collectionId, it.name);
+      await tx.item.create({ data: { ...data, slug, collectionId } });
     }
   }
 
